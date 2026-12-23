@@ -6,7 +6,7 @@
     "test": "firebase emulators:exec --only firestore --project demo-goalx-rules \"node --test *.rules.test.mjs\""
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "5.0.0",
+    "@firebase/rules-unit-testing": "6.0.0",
     "firebase": "12.16.0"
   }
 }
