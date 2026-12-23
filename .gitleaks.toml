@@ -1,0 +1,12 @@
+title = "GoalX secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "CocoaPods dependency names and checksums trigger generic-api-key false positives"
+targetRules = ["generic-api-key"]
+paths = [
+  '''(^|/)ios/Podfile\.lock$''',
+  '''(^|/)macos/Podfile\.lock$'''
+]

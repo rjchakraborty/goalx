@@ -1,0 +1,28 @@
+appId: com.goal.finance
+name: Resume ready dashboard after native password prompt
+tags:
+  - auth
+  - focused
+---
+# Resume an actual completed sign-in; do not submit another auth operation.
+- assertVisible: 'Save Password\?'
+- tapOn: Not Now
+- extendedWaitUntil:
+    visible: 'Search goals, transactions, accounts…'
+    timeout: 30000
+- assertNotVisible: Dashboard data could not be loaded.
+- assertNotVisible: Retry
+- takeScreenshot: auth-after-autofill-prompt
+- killApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Search goals, transactions, accounts…'
+    timeout: 60000
+- assertNotVisible: Dashboard data could not be loaded.
+- assertNotVisible: Retry
+- takeScreenshot: auth-signout-cycle-first-restart
+- tapOn: Profile
+- assertVisible: '${MAESTRO_E2E_EMAIL}'
+- assertVisible: Signed In
+- tapOn: Close

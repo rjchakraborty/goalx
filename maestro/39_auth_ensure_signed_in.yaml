@@ -1,0 +1,33 @@
+appId: com.goal.finance
+name: Ensure disposable Firebase owner is signed in
+tags:
+  - auth
+  - helper
+---
+- setOrientation: PORTRAIT
+- launchApp:
+    clearState: false
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- runFlow:
+    when:
+      visible: Continue with Email
+    commands:
+      - tapOn: Continue with Email
+      - extendedWaitUntil:
+          visible: Continue with email
+          timeout: 10000
+      - tapOn:
+          id: auth-email-input
+      - inputText: "${MAESTRO_E2E_EMAIL}"
+      - pressKey: Enter
+      - inputText: "${MAESTRO_E2E_PASSWORD}"
+      - pressKey: Enter
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "(?s).*Pulse Goal ${OWNER_FIXTURE_RUN_ID}.*"
+    timeout: 30000
+- setOrientation: PORTRAIT
+- killApp

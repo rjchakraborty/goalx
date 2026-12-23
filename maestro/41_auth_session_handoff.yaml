@@ -1,0 +1,70 @@
+appId: com.goal.finance
+name: Email sign-in reaches a ready dashboard without manual retry
+tags:
+  - auth
+  - focused
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Dashboard|Continue with Email'
+    timeout: 30000
+- runFlow:
+    when:
+      visible: Dashboard
+    commands:
+      - tapOn: Profile
+      # Never sign out an unrelated reusable-device owner.
+      - assertVisible: '${MAESTRO_E2E_EMAIL}'
+      - scrollUntilVisible:
+          element: '(?s)^Sign Out.*'
+          direction: DOWN
+          timeout: 10000
+          centerElement: false
+      - tapOn: '(?s)^Sign Out.*'
+      - extendedWaitUntil:
+          visible: '(?s)^Signing out clears active records from the app\..*'
+          timeout: 10000
+      - tapOn:
+          text: Sign Out
+          below:
+            text: '(?s)^Signing out clears active records from the app\..*'
+      - extendedWaitUntil:
+          visible: Continue with Email
+          timeout: 60000
+- waitForAnimationToEnd
+- tapOn: Continue with Email
+- tapOn:
+    id: auth-email-input
+- inputText: '${MAESTRO_E2E_EMAIL}'
+- pressKey: Enter
+- inputText: '${MAESTRO_E2E_PASSWORD}'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Save Password\?|Search goals, transactions, accounts…'
+    timeout: 60000
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: Not Now
+- extendedWaitUntil:
+    visible: 'Search goals, transactions, accounts…'
+    timeout: 60000
+- assertNotVisible: Dashboard data could not be loaded.
+- assertNotVisible: Retry
+- assertNotVisible: Close email sign in
+- takeScreenshot: auth-ready-dashboard-without-retry
+- killApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Search goals, transactions, accounts…'
+    timeout: 60000
+- assertNotVisible: Dashboard data could not be loaded.
+- assertNotVisible: Retry
+- takeScreenshot: auth-first-restart-ready-dashboard
+- tapOn: Profile
+- assertVisible: '${MAESTRO_E2E_EMAIL}'
+- assertVisible: Signed In
+- tapOn: Close

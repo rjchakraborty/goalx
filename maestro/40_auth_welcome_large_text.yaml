@@ -1,0 +1,268 @@
+appId: com.goal.finance
+name: Auth welcome enlarged text and cancellation
+tags:
+  - auth
+  - visual
+  - accessibility
+---
+- launchApp:
+    clearState: false
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: 'Light theme. Always use light theme'
+- tapOn: Profile
+- scrollUntilVisible:
+    element: '(?s)^Sign Out.*'
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- tapOn: '(?s)^Sign Out.*'
+- extendedWaitUntil:
+    visible: '(?s)^Signing out clears active records from the app\..*'
+    timeout: 10000
+- tapOn:
+    text: Sign Out
+    below:
+      text: '(?s)^Signing out clears active records from the app\..*'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: GoalX logo
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: task101-large-00-light-signout-transition
+- runFlow:
+    when:
+      visible: Dismiss
+    commands:
+      - takeScreenshot: task101-large-00-light-signout-feedback
+      - tapOn: Dismiss
+- extendedWaitUntil:
+    notVisible: Dismiss
+    timeout: 10000
+- scrollUntilVisible:
+    element: GoalX logo
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- assertVisible: GoalX
+- assertVisible: Set goals and achieve them.
+- takeScreenshot: task101-large-01-light-brand
+- scrollUntilVisible:
+    element: Continue with Google
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- assertVisible: Continue with Google
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element: Continue with Apple
+          direction: DOWN
+          timeout: 10000
+          centerElement: false
+      - assertVisible: Continue with Apple
+- scrollUntilVisible:
+    element: Continue with Email
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- assertVisible: Continue with Email
+- takeScreenshot: task101-large-02-light-actions
+- scrollUntilVisible:
+    element: Continue as Guest
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- assertVisible: Continue as Guest
+- scrollUntilVisible:
+    element: By continuing, you agree to our Terms of Service and Privacy Policy
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- assertVisible: By continuing, you agree to our Terms of Service and Privacy Policy
+- takeScreenshot: task101-large-03-light-legal
+- scrollUntilVisible:
+    element: Continue with Email
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- tapOn: Continue with Email
+- extendedWaitUntil:
+    visible: Sign in or create an account to sync your progress
+    timeout: 10000
+- assertVisible: Close email sign in
+- takeScreenshot: task101-large-04-light-sheet-top
+- tapOn:
+    id: auth-email-input
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: Sign In
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- assertVisible: Sign In
+- takeScreenshot: task101-large-05-light-keyboard-bottom
+- scrollUntilVisible:
+    element: Close email sign in
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- tapOn: Close email sign in
+- extendedWaitUntil:
+    notVisible: Sign in or create an account to sync your progress
+    timeout: 10000
+- scrollUntilVisible:
+    element: GoalX logo
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- assertVisible: GoalX logo
+- takeScreenshot: task101-large-06-light-cancelled
+- scrollUntilVisible:
+    element: Continue with Email
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- tapOn: Continue with Email
+- extendedWaitUntil:
+    visible: Sign in or create an account to sync your progress
+    timeout: 10000
+- scrollUntilVisible:
+    element: Email
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- tapOn:
+    id: auth-email-input
+- inputText: "${MAESTRO_E2E_EMAIL}"
+- pressKey: Enter
+- inputText: "${MAESTRO_E2E_PASSWORD}"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: 'Dark theme. Always use dark theme'
+- tapOn: Profile
+- scrollUntilVisible:
+    element: '(?s)^Sign Out.*'
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- tapOn: '(?s)^Sign Out.*'
+- extendedWaitUntil:
+    visible: '(?s)^Signing out clears active records from the app\..*'
+    timeout: 10000
+- tapOn:
+    text: Sign Out
+    below:
+      text: '(?s)^Signing out clears active records from the app\..*'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: GoalX logo
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: task101-large-07-dark-signout-transition
+- runFlow:
+    when:
+      visible: Dismiss
+    commands:
+      - takeScreenshot: task101-large-07-dark-signout-feedback
+      - tapOn: Dismiss
+- extendedWaitUntil:
+    notVisible: Dismiss
+    timeout: 10000
+- scrollUntilVisible:
+    element: GoalX logo
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- assertVisible: GoalX
+- takeScreenshot: task101-large-08-dark-brand
+- scrollUntilVisible:
+    element: Continue with Email
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- assertVisible: Continue with Email
+- takeScreenshot: task101-large-09-dark-actions
+- tapOn: Continue with Email
+- extendedWaitUntil:
+    visible: Sign in or create an account to sync your progress
+    timeout: 10000
+- assertVisible: Close email sign in
+- takeScreenshot: task101-large-10-dark-sheet-top
+- tapOn:
+    id: auth-email-input
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: Sign In
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- takeScreenshot: task101-large-11-dark-keyboard-bottom
+- scrollUntilVisible:
+    element: Close email sign in
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- tapOn: Close email sign in
+- extendedWaitUntil:
+    notVisible: Sign in or create an account to sync your progress
+    timeout: 10000
+- scrollUntilVisible:
+    element: Continue with Email
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- tapOn: Continue with Email
+- extendedWaitUntil:
+    visible: Sign in or create an account to sync your progress
+    timeout: 10000
+- scrollUntilVisible:
+    element: Email
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- tapOn:
+    id: auth-email-input
+- inputText: "${MAESTRO_E2E_EMAIL}"
+- pressKey: Enter
+- inputText: "${MAESTRO_E2E_PASSWORD}"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: 'Light theme. Always use light theme'
+- tapOn: Dashboard
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 10000
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- takeScreenshot: task101-large-12-restored-light-dashboard

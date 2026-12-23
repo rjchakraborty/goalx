@@ -1,0 +1,45 @@
+appId: com.goal.finance
+name: UI theme and notification settings
+tags:
+  - ui
+  - settings
+---
+- launchApp:
+    clearState: false
+- assertVisible: "Dashboard"
+- tapOn: "Accounts"
+- assertVisible: "Accounts"
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: '(?s).*Settings.*Theme, currency.*'
+    timeout: 10000
+- tapOn: '(?s).*Settings.*Theme, currency.*'
+- assertVisible: "Appearance"
+- tapOn: "Dark theme. Always use dark theme"
+- assertVisible: "Settings"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: settings-dark-theme
+- tapOn: "Light theme. Always use light theme"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: settings-light-theme
+- swipe:
+    start: 50%, 75%
+    end: 50%, 25%
+    duration: 500
+- assertVisible: '(?s).*Enable notifications.*'
+- assertVisible: 'Reminders are off in GoalX.|Allowed\..*|.*blocked.*'
+- takeScreenshot: settings-notification-status
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Accounts"
+    timeout: 10000
+- tapOn: "Dashboard"
+- assertVisible: "Dashboard"
+- tapOn: "Sara"
+- assertVisible: '(?s).*Sara.*Your money companion.*'
+- takeScreenshot: settings-saathi-navigation
+- tapOn: "Back to dashboard"
+- assertVisible: "Dashboard"
+- takeScreenshot: settings-saathi-return-dashboard

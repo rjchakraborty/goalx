@@ -1,0 +1,58 @@
+appId: com.goal.finance
+name: Sara real gateway chat and restart
+tags:
+  - ai
+  - live-provider
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Sara"
+- extendedWaitUntil:
+    visible: "(?s).*Sara.*Your money companion.*"
+    timeout: 20000
+- tapOn: "More options"
+- tapOn: "New Chat"
+- takeScreenshot: saathi-live-before-request
+- tapOn:
+    id: "money-guide-input"
+- eraseText: 200
+- inputText: "Explain the purpose of an emergency fund in one short sentence."
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: space
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - assertVisible: Send message
+- tapOn:
+    id: "money-guide-send"
+- extendedWaitUntil:
+    visible: "(?si).*emergency fund.*(unexpected.{0,24}(expenses|costs|need)|financial emergencies|financial safety).*"
+    timeout: 120000
+- tapOn: "(?s).*Hi! I'm Sara.*"
+- scroll
+- takeScreenshot: saathi-live-provider-response
+- launchApp:
+    clearState: false
+    stopApp: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Sara"
+- tapOn: "(?s).*Hi! I'm Sara.*"
+- scroll
+- extendedWaitUntil:
+    visible: "(?si).*emergency fund.*(unexpected.{0,24}(expenses|costs|need)|financial emergencies|financial safety).*"
+    timeout: 20000
+- takeScreenshot: saathi-live-response-after-restart

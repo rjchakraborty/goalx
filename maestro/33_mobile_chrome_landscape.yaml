@@ -1,0 +1,56 @@
+appId: com.goal.finance
+name: Phone portrait orientation lock
+tags:
+  - smoke
+  - visual
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- assertVisible: 'Search goals, transactions, accounts…'
+- takeScreenshot: task129-phone-portrait-lock-dashboard
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: Accounts
+    timeout: 10000
+- tapOn: Accounts
+- assertVisible: Accounts
+- assertVisible: 'Search accounts…'
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: Accounts
+- assertVisible: 'Search accounts…'
+- takeScreenshot: task129-phone-portrait-lock-accounts
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: Profile
+    timeout: 10000
+- tapOn: Profile
+- extendedWaitUntil:
+    visible: '(?s).*Settings.*Theme, currency.*'
+    timeout: 10000
+- tapOn: '(?s).*Settings.*Theme, currency.*'
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: Appearance
+- takeScreenshot: task129-phone-portrait-lock-settings

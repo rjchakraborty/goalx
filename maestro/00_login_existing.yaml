@@ -1,0 +1,58 @@
+appId: com.goal.finance
+name: Real email login and session restoration
+tags:
+  - smoke
+  - auth
+---
+# Clean state is prepared before Maestro starts: the iOS runner reinstalls the
+# app, while Android must use prepare_android_app_check_debug.py so the reset
+# does not replace the registered App Check debug UUID.
+- launchApp:
+    clearState: false
+    clearKeychain: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible: "Continue with Email"
+    timeout: 20000
+- assertNotVisible: "Would Like to Send You Notifications"
+- takeScreenshot: "auth-welcome-no-permission-prompt"
+- tapOn: "Continue with Email"
+- extendedWaitUntil:
+    visible: "Continue with email"
+    timeout: 10000
+- tapOn: "Email"
+- inputText: "${MAESTRO_E2E_EMAIL}"
+- tapOn: "Password"
+- inputText: "${MAESTRO_E2E_PASSWORD}"
+- tapOn:
+    text: "Sign In"
+    enabled: true
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 30000
+- takeScreenshot: "auth-signed-in-dashboard"
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "${MAESTRO_E2E_EMAIL}"
+    timeout: 15000
+- assertVisible: "Signed In"
+- takeScreenshot: "auth-signed-in-profile"
+- tapOn: "Close"
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- takeScreenshot: "auth-first-relaunch-dashboard"
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "${MAESTRO_E2E_EMAIL}"
+    timeout: 15000
+- assertVisible: "Signed In"
+- takeScreenshot: "auth-first-relaunch-same-profile"
+- tapOn: "Close"

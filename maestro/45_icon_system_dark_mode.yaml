@@ -1,0 +1,40 @@
+appId: com.goal.finance
+name: GoalX icon system dark-mode contrast
+tags:
+  - smoke
+  - icons
+  - dark-mode
+---
+- launchApp:
+    clearState: false
+- assertVisible: Dashboard
+- tapOn: Settings
+- assertVisible: Settings
+- scrollUntilVisible:
+    element: Appearance
+    direction: UP
+- assertVisible: Appearance
+- tapOn:
+    id: settings-theme-dark
+- assertVisible:
+    id: settings-theme-dark
+- takeScreenshot: build/reports/icon-system/2026-07-14/settings-dark
+- tapOn: Dashboard
+- assertVisible: Dashboard
+- takeScreenshot: build/reports/icon-system/2026-07-14/dashboard-dark
+- tapOn: Accounts
+- assertVisible: Accounts
+- takeScreenshot: build/reports/icon-system/2026-07-14/accounts-dark
+- tapOn: Sara
+- assertVisible: "(?s).*Sara.*Your money companion.*"
+- takeScreenshot: build/reports/icon-system/2026-07-14/saathi-dark
+- tapOn: "Back to dashboard"
+- tapOn: Settings
+- scrollUntilVisible:
+    element: Appearance
+    direction: UP
+- assertVisible: Appearance
+- tapOn:
+    id: settings-theme-light
+- assertVisible:
+    id: settings-theme-light

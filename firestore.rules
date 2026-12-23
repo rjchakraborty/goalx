@@ -1,0 +1,994 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ==========================================
+    // Helper Functions
+    // ==========================================
+    
+    // Check if request is from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Check if the authenticated user is NOT anonymous
+    function isNonAnonymousUser() {
+      return isAuthenticated() && 
+             request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    
+    // Check if the authenticated user owns this resource
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId &&
+        !exists(/databases/$(database)/documents/account_deletions/$(userId));
+    }
+    
+    // Check if owner and non-anonymous (for data sync)
+    function isOwnerAndNonAnonymous(userId) {
+      return isOwner(userId) && isNonAnonymousUser();
+    }
+    
+
+    // Dataset publication is independent of per-account ledger syncGeneration.
+    function financeDocument(userId, generation, collection, id) {
+      return generation == 'legacy' ?
+        /databases/$(database)/documents/users/$(userId)/$(collection)/$(id) :
+        /databases/$(database)/documents/users/$(userId)/finance_generations/$(generation)/$(collection)/$(id);
+    }
+    function financeStatePath(userId) {
+      return /databases/$(database)/documents/users/$(userId)/finance_state/current;
+    }
+    function financeManifestPath(userId, generation) {
+      return /databases/$(database)/documents/users/$(userId)/finance_generations/$(generation);
+    }
+    function activeFinanceGeneration(userId) {
+      return exists(financeStatePath(userId)) ?
+        get(financeStatePath(userId)).data.activeGeneration : 'legacy';
+    }
+    function canReadFinance(userId, generation) {
+      return isOwner(userId) &&
+        (activeFinanceGeneration(userId) == generation ||
+          (exists(financeStatePath(userId)) &&
+            get(financeStatePath(userId)).data.phase == 'staging' &&
+            get(financeStatePath(userId)).data.stagingGeneration == generation));
+    }
+    function canWriteFinance(userId, generation) {
+      return isOwnerAndNonAnonymous(userId) &&
+        activeFinanceGeneration(userId) == generation &&
+        (!exists(financeStatePath(userId)) ||
+          get(financeStatePath(userId)).data.phase == 'ready');
+    }
+    function canStageFinance(userId, generation) {
+      let state = get(financeStatePath(userId)).data;
+      let manifest = get(financeManifestPath(userId, generation)).data;
+      return isOwnerAndNonAnonymous(userId) && generation != 'legacy' &&
+        isValidUuid(generation) && exists(financeStatePath(userId)) &&
+        exists(financeManifestPath(userId, generation)) &&
+        state.phase == 'staging' && state.stagingGeneration == generation &&
+        manifest.state == 'staging' && manifest.ownerUid == userId &&
+        manifest.previousGeneration == state.activeGeneration &&
+        manifest.snapshotHash == state.restoreHash;
+    }
+    function validFinanceState(data) {
+      return data.keys().hasOnly(['version', 'activeGeneration',
+          'stagingGeneration', 'phase', 'restoreHash']) &&
+        data.keys().hasAll(['version', 'activeGeneration', 'stagingGeneration', 'phase']) &&
+        data.version == 1 &&
+        (data.activeGeneration == 'legacy' || isValidUuid(data.activeGeneration)) &&
+        ((data.phase == 'ready' && data.stagingGeneration == null &&
+            (!data.keys().hasAny(['restoreHash']) || data.restoreHash == null)) ||
+          (data.phase == 'staging' && isValidUuid(data.stagingGeneration) &&
+            data.stagingGeneration != data.activeGeneration &&
+            data.restoreHash is string &&
+            data.restoreHash.matches('^[0-9a-f]{64}$')));
+    }
+    function matchingRestoreManifest(userId, data, expectedState) {
+      let manifest = getAfter(financeManifestPath(userId, data.stagingGeneration)).data;
+      return manifest.version == 1 && manifest.ownerUid == userId &&
+        manifest.previousGeneration == data.activeGeneration &&
+        manifest.snapshotHash == data.restoreHash && manifest.state == expectedState;
+    }
+    function validFinanceManifest(userId, data) {
+      let counts = data.counts;
+      return data.keys().hasOnly(['version', 'ownerUid', 'previousGeneration',
+          'snapshotHash', 'state', 'counts', 'createdAt']) &&
+        data.version == 1 && data.ownerUid == userId &&
+        (data.previousGeneration == 'legacy' || isValidUuid(data.previousGeneration)) &&
+        data.snapshotHash is string && data.snapshotHash.matches('^[0-9a-f]{64}$') &&
+        data.state in ['staging', 'sealed'] && isValidIsoDateTimeString(data.createdAt) &&
+        counts is map && counts.keys().hasOnly(['savings_goals', 'accounts',
+          'transactions', 'goal_occurrences', 'account_balance_events']) &&
+        counts.keys().hasAll(['savings_goals', 'accounts',
+          'transactions', 'goal_occurrences', 'account_balance_events']) &&
+        counts.savings_goals is int && counts.savings_goals >= 0 &&
+        counts.accounts is int && counts.accounts >= 0 &&
+        counts.transactions is int && counts.transactions >= 0 &&
+        counts.goal_occurrences is int && counts.goal_occurrences >= 0 &&
+        counts.account_balance_events is int && counts.account_balance_events >= 0;
+    }
+
+    // Validate date string format (yyyy-MM-dd)
+    function isValidDateString(dateStr) {
+      return dateStr.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    
+    // Validate UUID format
+    function isValidUuid(uuid) {
+      return uuid.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+    }
+    
+    // Limit string length
+    function isValidString(str, maxLen) {
+      return str is string && str.size() <= maxLen;
+    }
+
+    function isValidIsoDateTimeString(value) {
+      return value is string &&
+        value.size() >= 19 && value.size() <= 40 &&
+        value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})?$');
+    }
+
+    function isDeleted(data) {
+      return data.keys().hasAny(['deletedAt']) && data.deletedAt != null;
+    }
+
+    function isValidGoalOccurrence(data) {
+      return isValidUuid(data.uuid) &&
+        isValidUuid(data.goalUuid) &&
+        isValidString(data.cycleKey, 80) &&
+        data.cycleKey.matches('^v[1-9][0-9]{0,3}:[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        isValidIsoDateTimeString(data.windowStart) &&
+        isValidIsoDateTimeString(data.dueDate) &&
+        data.targetAmount is number &&
+        data.targetAmount > 0 &&
+        data.targetAmount <= 999999999999 &&
+        data.status in ['open', 'fulfilled', 'skipped'] &&
+        data.fulfilledAmount is number &&
+        data.fulfilledAmount >= 0 &&
+        data.fulfilledAmount <= data.targetAmount &&
+        data.scheduleVersion is int &&
+        data.scheduleVersion >= 1 && data.scheduleVersion <= 9999 &&
+        isValidIsoDateTimeString(data.createdAt) &&
+        isValidIsoDateTimeString(data.updatedAt) &&
+        (!data.keys().hasAny(['deletedAt']) || data.deletedAt == null ||
+          isValidIsoDateTimeString(data.deletedAt)) &&
+        (!data.keys().hasAny(['note']) || data.note == null ||
+          isValidString(data.note, 500)) &&
+        (
+          (data.status == 'open' && data.fulfilledAmount == 0 &&
+            data.fulfilledAt == null) ||
+          (data.status == 'fulfilled' &&
+            data.fulfilledAmount == data.targetAmount &&
+            isValidIsoDateTimeString(data.fulfilledAt)) ||
+          (data.status == 'skipped' && data.fulfilledAmount == 0 &&
+            isValidIsoDateTimeString(data.fulfilledAt))
+        );
+    }
+
+    function isCompletedRecurringGoal(data) {
+      let mode = data.keys().hasAny(['goalMode']) ? data.goalMode : 'oneTime';
+      return mode in ['recurringContribution', 'recurringObligation'] &&
+        data.keys().hasAny(['completed']) && data.completed == true;
+    }
+
+    function hasValidOccurrenceParent(userId, generation, data) {
+      let parentPath = financeDocument(userId, generation, 'savings_goals', data.goalUuid);
+      let parent = get(parentPath);
+      return exists(parentPath) &&
+        parent.data.goalMode in ['recurringContribution', 'recurringObligation'] &&
+        (!isDeleted(parent.data) || isDeleted(data)) &&
+        (canStageFinance(userId, generation) || !isCompletedRecurringGoal(parent.data) ||
+          (isDeleted(parent.data) && isDeleted(data)));
+    }
+
+    function occurrenceParentAllowsDelete(userId, generation, data) {
+      let parentPath = financeDocument(userId, generation, 'savings_goals', data.goalUuid);
+      let parent = get(parentPath);
+      return exists(parentPath) &&
+        (canStageFinance(userId, generation) || !isCompletedRecurringGoal(parent.data) ||
+          isDeleted(parent.data));
+    }
+
+    function hasImmutableOccurrenceIdentity(data) {
+      return data.uuid == resource.data.uuid &&
+        data.goalUuid == resource.data.goalUuid &&
+        data.cycleKey == resource.data.cycleKey &&
+        data.windowStart == resource.data.windowStart &&
+        data.dueDate == resource.data.dueDate &&
+        data.targetAmount == resource.data.targetAmount &&
+        data.scheduleVersion == resource.data.scheduleVersion;
+    }
+
+    function transactionOccurrenceMatches(userId, generation, occurrenceUuid, data) {
+      let occurrencePath = financeDocument(userId, generation, 'goal_occurrences', occurrenceUuid);
+      let occurrence = get(occurrencePath);
+      return exists(occurrencePath) &&
+        occurrence.data.goalUuid == data.goalUuid &&
+        (!isDeleted(occurrence.data) || isDeleted(data));
+    }
+
+    function hasValidTransactionOccurrence(userId, generation, data) {
+      return !data.keys().hasAny(['goalOccurrenceKey']) ||
+        data.goalOccurrenceKey == null ||
+        transactionOccurrenceMatches(
+          userId, generation,
+          data.goalOccurrenceKey,
+          data
+        );
+    }
+
+    function hasValidTransactionGoalParent(userId, generation, data) {
+      let parentPath = financeDocument(userId, generation, 'savings_goals', data.goalUuid);
+      let parent = get(parentPath);
+      return exists(parentPath) &&
+        (!isDeleted(parent.data) || isDeleted(data)) &&
+        (canStageFinance(userId, generation) || !isCompletedRecurringGoal(parent.data) ||
+          (isDeleted(parent.data) && isDeleted(data)));
+    }
+
+    function hasValidTransactionAccountParent(userId, generation, data) {
+      let accountPath = financeDocument(userId, generation, 'accounts', data.accountUuid);
+      return exists(accountPath) &&
+        (!isDeleted(get(accountPath).data) || isDeleted(data));
+    }
+
+    function hasValidTransactionAccountUpdate(userId, generation, data, existing) {
+      // Existing orphan transactions must remain tombstoneable so backup
+      // replacement can retire them without reviving an absent account.
+      return hasValidTransactionAccountParent(userId, generation, data) ||
+        (isDeleted(data) &&
+          data.diff(existing).affectedKeys().hasOnly(['deletedAt', 'updated_at']));
+    }
+
+    function transactionParentAllowsDelete(userId, generation, data) {
+      let parentPath = financeDocument(userId, generation, 'savings_goals', data.goalUuid);
+      let parent = get(parentPath);
+      return exists(parentPath) &&
+        (canStageFinance(userId, generation) || !isCompletedRecurringGoal(parent.data) || isDeleted(parent.data));
+    }
+
+    function isValidGoalPulse(data) {
+      return
+        (!data.keys().hasAny(['monthlyCommitment']) || data.monthlyCommitment == null ||
+          (data.monthlyCommitment is number && data.monthlyCommitment > 0 && data.monthlyCommitment <= 999999999999)) &&
+        (!data.keys().hasAny(['checkInDay']) || data.checkInDay == null ||
+          (data.checkInDay is int && data.checkInDay >= 1 && data.checkInDay <= 28)) &&
+        (!data.keys().hasAny(['pulseStartedAt']) || data.pulseStartedAt == null ||
+          (data.pulseStartedAt is string && data.pulseStartedAt.size() >= 10 && data.pulseStartedAt.size() <= 40)) &&
+        (!data.keys().hasAny(['pulsePaused']) || data.pulsePaused is bool);
+    }
+
+    function isValidRecurringGoal(data) {
+      let mode = data.keys().hasAny(['goalMode']) ? data.goalMode : 'oneTime';
+      return mode in ['oneTime', 'recurringContribution', 'recurringObligation'] &&
+        (!data.keys().hasAny(['stepUpPercent']) || data.stepUpPercent == null ||
+          (mode == 'recurringContribution' && data.stepUpPercent is number &&
+            data.stepUpPercent >= 0.01 && data.stepUpPercent <= 100 &&
+            data.stepUpIntervalMonths in [1, 12] &&
+            (!data.keys().hasAny(['stepUpAnchorDate']) || data.stepUpAnchorDate == null ||
+              isValidIsoDateTimeString(data.stepUpAnchorDate)))) &&
+        (mode == 'oneTime' || (
+          data.cycleTargetAmount is number &&
+          data.cycleTargetAmount > 0 &&
+          data.cycleTargetAmount <= 999999999999 &&
+          data.recurrenceFrequency in ['daily', 'weekly', 'monthly', 'quarterly', 'halfYearly', 'yearly'] &&
+          data.recurrenceInterval is int &&
+          data.recurrenceInterval >= 1 && data.recurrenceInterval <= 365 &&
+          isValidIsoDateTimeString(data.recurrenceAnchorDate) &&
+          data.recurrenceEndType in ['ongoing', 'occurrenceCount', 'endDate'] &&
+          (data.recurrenceEndType != 'occurrenceCount' ||
+            (data.recurrenceCount is int && data.recurrenceCount >= 1 && data.recurrenceCount <= 10000)) &&
+          (data.recurrenceEndType != 'endDate' ||
+            isValidIsoDateTimeString(data.recurrenceEndDate)) &&
+          data.fundingFrequency in ['manual', 'daily', 'weekly', 'monthly'] &&
+          data.carryForward is bool &&
+          (mode != 'recurringObligation' || data.carryForward == true) &&
+          data.remindersMuted is bool &&
+          data.scheduleVersion is int && data.scheduleVersion >= 1 && data.scheduleVersion <= 9999 &&
+          (!data.keys().hasAny(['overallTargetAmount']) || data.overallTargetAmount == null ||
+            (mode == 'recurringContribution' && data.overallTargetAmount is number &&
+              data.overallTargetAmount >= data.cycleTargetAmount &&
+              data.overallTargetAmount <= 999999999999))
+        ));
+    }
+    
+    // ==========================================
+    // User Profiles Collection (Top-level)
+    // ==========================================
+    
+    match /user_profiles/{userId} {
+      // Users can read their own profile
+      allow read: if isOwner(userId);
+      
+      // Non-anonymous users can write their own profile
+      allow write: if isOwnerAndNonAnonymous(userId) &&
+        // Validate required fields
+        request.resource.data.firebaseUid == userId &&
+        isValidUuid(request.resource.data.uuid) &&
+        isValidString(request.resource.data.name, 200) &&
+        // Prevent setting isAnonymous to true for non-anonymous users
+        request.resource.data.isAnonymous == false;
+    }
+    
+    // ==========================================
+    // Users Collection (User-scoped data)
+    // ==========================================
+    
+    match /users/{userId} {
+      match /ai_content_reports/{reportId} {
+        function validContentReport(data) {
+          return data.keys().hasOnly([
+            'messageId', 'response', 'responseTruncated', 'details', 'createdAt'
+          ]) &&
+          data.keys().hasAll([
+            'messageId', 'response', 'responseTruncated', 'details', 'createdAt'
+          ]) &&
+          data.messageId is string &&
+          data.messageId.size() > 0 && data.messageId.size() <= 100 &&
+          data.response is string &&
+          data.response.size() > 0 && data.response.size() <= 16000 &&
+          data.responseTruncated is bool &&
+          data.details is string &&
+          data.details.size() > 0 && data.details.size() <= 1000 &&
+          data.createdAt == request.time;
+        }
+        allow get: if isOwnerAndNonAnonymous(userId);
+        allow list, update, delete: if false;
+        allow create: if isOwnerAndNonAnonymous(userId) &&
+          validContentReport(request.resource.data);
+      }
+
+      function managedLedger(data) {
+        return 'ledgerProtocolVersion' in data && data.ledgerProtocolVersion == 1;
+      }
+
+      function bootstrapPending(data) {
+        return 'ledgerBootstrapPending' in data && data.ledgerBootstrapPending == true;
+      }
+
+      function freshLedgerReceipt(generation, accountUuid, data, previousBalance) {
+        let operationId = data.ledgerOperationId;
+        let eventPath = financeDocument(userId, generation, 'account_balance_events', operationId);
+        let event = getAfter(eventPath).data;
+        return isValidUuid(operationId) && !exists(eventPath) &&
+          event.financialOperationVersion == 1 &&
+          event.accountUuid == accountUuid &&
+          event.previousBalance == previousBalance &&
+          event.newBalance == data.currentBalance &&
+          event.intent.operationId == operationId &&
+          event.intent.userId == userId;
+      }
+
+      function managedAccountUpdate(generation, accountUuid) {
+        let previous = resource.data;
+        let next = request.resource.data;
+        return bootstrapPending(previous) ?
+          next.currentBalance == previous.currentBalance &&
+          next.ledgerBootstrapId == previous.ledgerBootstrapId &&
+          next.ledgerBootstrapPending == false && managedLedger(next) &&
+          next.ledgerOperationId == previous.ledgerBootstrapId &&
+          next.syncGeneration == ('syncGeneration' in previous ? previous.syncGeneration : accountUuid) :
+          (!managedLedger(previous) && !managedLedger(next) ||
+          managedLedger(next) &&
+          (!managedLedger(previous) || next.syncGeneration == previous.syncGeneration) &&
+          ((managedLedger(previous) && next.currentBalance == previous.currentBalance &&
+              next.ledgerOperationId == previous.ledgerOperationId) ||
+            freshLedgerReceipt(generation, accountUuid, next, previous.currentBalance)));
+      }
+
+      function managedTransactionWrite(generation) {
+        let data = request.resource.data;
+        let accountPath = financeDocument(userId, generation, 'accounts', data.accountUuid);
+        let account = getAfter(accountPath).data;
+        return !exists(accountPath) && !managedLedger(data) ||
+          exists(accountPath) && (bootstrapPending(account) ?
+            !managedLedger(data) && data.ledgerBootstrapId == account.ledgerBootstrapId :
+            (!managedLedger(account) ||
+          managedLedger(data) && data.ledgerOperationId == account.ledgerOperationId &&
+          freshLedgerReceipt(generation, data.accountUuid, account, get(accountPath).data.currentBalance) &&
+          getAfter(financeDocument(userId, generation, 'account_balance_events', data.ledgerOperationId))
+            .data.intent.afterTransaction.diff(data).affectedKeys()
+            .hasOnly(['ledgerProtocolVersion', 'ledgerOperationId'])));
+      }
+
+      match /saathi_eligibility/{eligibilityId} {
+        allow read: if isOwnerAndNonAnonymous(userId);
+        allow create: if eligibilityId == 'access' &&
+          isOwnerAndNonAnonymous(userId) &&
+          request.resource.data.keys().hasOnly(
+            ['adultConfirmed', 'policyVersion', 'confirmedAt']) &&
+          request.resource.data.adultConfirmed == true &&
+          request.resource.data.policyVersion is int &&
+          request.resource.data.policyVersion == 1 &&
+          request.resource.data.confirmedAt == request.time;
+        allow update, delete: if false;
+      }
+      // Users can read their own root document
+      allow read: if isOwner(userId);
+      
+      // Users can create/update their own root document
+      allow write: if isOwnerAndNonAnonymous(userId);
+      
+      // ----------------------------------------
+      // Savings Goals Subcollection
+      // ----------------------------------------
+      match /savings_goals/{goalUuid} {
+        // Users can read their own goals
+        allow read: if canReadFinance(userId, 'legacy');
+        
+        // Non-anonymous users can write their own goals
+        allow create: if canWriteFinance(userId, 'legacy') &&
+          isValidUuid(goalUuid) &&
+          request.resource.data.uuid == goalUuid &&
+          isValidString(request.resource.data.title, 500) &&
+          request.resource.data.targetAmount is number &&
+          request.resource.data.targetAmount >= 0 &&
+          request.resource.data.targetAmount <= 999999999999 && // Max 1 trillion
+          isValidGoalPulse(request.resource.data) &&
+          isValidRecurringGoal(request.resource.data);
+        
+        allow update: if canWriteFinance(userId, 'legacy') &&
+          request.resource.data.uuid == goalUuid &&
+          isValidString(request.resource.data.title, 500) &&
+          request.resource.data.targetAmount is number &&
+          request.resource.data.targetAmount >= 0 &&
+          request.resource.data.targetAmount <= 999999999999 &&
+          isValidGoalPulse(request.resource.data) &&
+          isValidRecurringGoal(request.resource.data);
+        
+        allow delete: if canWriteFinance(userId, 'legacy');
+      }
+
+      match /goal_occurrences/{occurrenceUuid} {
+        allow read: if canReadFinance(userId, 'legacy');
+        allow create: if canWriteFinance(userId, 'legacy') &&
+          isValidUuid(occurrenceUuid) &&
+          request.resource.data.uuid == occurrenceUuid &&
+          isValidGoalOccurrence(request.resource.data) &&
+          hasValidOccurrenceParent(userId, 'legacy', request.resource.data);
+        allow update: if canWriteFinance(userId, 'legacy') &&
+          request.resource.data.uuid == occurrenceUuid &&
+          isValidGoalOccurrence(request.resource.data) &&
+          hasImmutableOccurrenceIdentity(request.resource.data) &&
+          hasValidOccurrenceParent(userId, 'legacy', request.resource.data);
+        allow delete: if canWriteFinance(userId, 'legacy') &&
+          occurrenceParentAllowsDelete(userId, 'legacy', resource.data);
+      }
+      
+      // ----------------------------------------
+      // Accounts Subcollection
+      // ----------------------------------------
+      match /accounts/{accountUuid} {
+        // Users can read their own accounts
+        allow read: if canReadFinance(userId, 'legacy');
+        
+        // Non-anonymous users can write their own accounts
+        allow create: if canWriteFinance(userId, 'legacy') &&
+          isValidUuid(accountUuid) &&
+          request.resource.data.uuid == accountUuid &&
+          isValidString(request.resource.data.name, 200) &&
+          request.resource.data.currentBalance is number &&
+          request.resource.data.currentBalance >= 0 &&
+          request.resource.data.currentBalance <= 999999999999 &&
+          (!('goalAvailability' in request.resource.data) ||
+            request.resource.data.goalAvailability in ['availableNow', 'availableFromDate', 'trackingOnly']) &&
+          (!('note' in request.resource.data) || request.resource.data.note == null || isValidString(request.resource.data.note, 500));
+        
+        allow update: if canWriteFinance(userId, 'legacy') &&
+          request.resource.data.uuid == accountUuid &&
+          managedAccountUpdate('legacy', accountUuid) &&
+          isValidString(request.resource.data.name, 200) &&
+          request.resource.data.currentBalance is number &&
+          request.resource.data.currentBalance >= 0 &&
+          request.resource.data.currentBalance <= 999999999999 &&
+          (!('goalAvailability' in request.resource.data) ||
+            request.resource.data.goalAvailability in ['availableNow', 'availableFromDate', 'trackingOnly']) &&
+          (!('note' in request.resource.data) || request.resource.data.note == null || isValidString(request.resource.data.note, 500));
+        
+        // App account removal is a soft delete. A client hard delete can
+        // strand historical transactions that still reference this account.
+        allow delete: if false;
+      }
+
+      match /account_balance_events/{eventUuid} {
+        allow read: if canReadFinance(userId, 'legacy');
+        function validBalanceEvent() {
+          return
+          request.resource.data.uuid == eventUuid &&
+          request.resource.data.accountUuid is string &&
+          request.resource.data.previousBalance is number &&
+          request.resource.data.newBalance is number &&
+          request.resource.data.previousBalance >= 0 &&
+          request.resource.data.newBalance >= 0;
+        }
+        function financialReceipt() {
+          let event = request.resource.data;
+          let account = getAfter(financeDocument(userId, 'legacy', 'accounts', event.accountUuid)).data;
+          return event.financialOperationVersion == 1 &&
+            event.intent.entity == 'ledgerOperation' && event.intent.version == 1 &&
+            event.intent.operationId == eventUuid && event.intent.userId == userId &&
+            event.intent.uuid == event.accountUuid &&
+            account.ledgerOperationId == eventUuid && managedLedger(account) &&
+            account.currentBalance == event.newBalance;
+        }
+        allow create: if canWriteFinance(userId, 'legacy') && validBalanceEvent() &&
+          (!('financialOperationVersion' in request.resource.data) || financialReceipt());
+        // Receipts are immutable even when the same client retries. A cloud
+        // transaction reads the existing intent and performs no second write.
+        allow update: if canWriteFinance(userId, 'legacy') && validBalanceEvent() &&
+          ((!('financialOperationVersion' in resource.data) &&
+              !('financialOperationVersion' in request.resource.data)) ||
+            request.resource.data == resource.data);
+        allow delete: if false;
+      }
+      
+      // ----------------------------------------
+      // Transactions Subcollection
+      // ----------------------------------------
+      match /transactions/{transactionUuid} {
+        // Users can read their own transactions
+        allow read: if canReadFinance(userId, 'legacy');
+        
+        // Non-anonymous users can write their own transactions
+        allow create: if canWriteFinance(userId, 'legacy') &&
+          isValidUuid(transactionUuid) &&
+          managedTransactionWrite('legacy') &&
+          request.resource.data.uuid == transactionUuid &&
+          isValidUuid(request.resource.data.accountUuid) &&
+          isValidUuid(request.resource.data.goalUuid) &&
+          request.resource.data.amount is number &&
+          request.resource.data.amount > 0 &&
+          request.resource.data.amount <= 999999999999 &&
+          request.resource.data.transactionType in ['credit', 'debit'] &&
+          (!request.resource.data.keys().hasAny(['goalOccurrenceKey']) ||
+            request.resource.data.goalOccurrenceKey == null ||
+            isValidUuid(request.resource.data.goalOccurrenceKey)) &&
+          hasValidTransactionOccurrence(userId, 'legacy', request.resource.data) &&
+          hasValidTransactionAccountParent(userId, 'legacy', request.resource.data) &&
+          hasValidTransactionGoalParent(userId, 'legacy', request.resource.data);
+        
+        allow update: if canWriteFinance(userId, 'legacy') &&
+          request.resource.data.uuid == transactionUuid &&
+          managedTransactionWrite('legacy') &&
+          isValidUuid(request.resource.data.accountUuid) &&
+          isValidUuid(request.resource.data.goalUuid) &&
+          request.resource.data.amount is number &&
+          request.resource.data.amount > 0 &&
+          request.resource.data.amount <= 999999999999 &&
+          request.resource.data.transactionType in ['credit', 'debit'] &&
+          (!request.resource.data.keys().hasAny(['goalOccurrenceKey']) ||
+            request.resource.data.goalOccurrenceKey == null ||
+            isValidUuid(request.resource.data.goalOccurrenceKey)) &&
+          hasValidTransactionOccurrence(userId, 'legacy', request.resource.data) &&
+          hasValidTransactionAccountUpdate(userId, 'legacy', request.resource.data, resource.data) &&
+          hasValidTransactionGoalParent(userId, 'legacy', request.resource.data);
+
+        allow delete: if canWriteFinance(userId, 'legacy') &&
+          !managedLedger(resource.data) &&
+          (!exists(financeDocument(userId, 'legacy', 'accounts', resource.data.accountUuid)) ||
+            !managedLedger(get(financeDocument(userId, 'legacy', 'accounts', resource.data.accountUuid)).data)) &&
+          transactionParentAllowsDelete(userId, 'legacy', resource.data);
+      }
+
+      // ----------------------------------------
+
+      // Only the active pointer publishes a restored dataset. The restoring
+      // client verifies full server counts/hash; rules cannot aggregate them.
+      match /finance_state/{stateId} {
+        allow read: if stateId == 'current' && isOwner(userId);
+        allow create: if stateId == 'current' && isOwnerAndNonAnonymous(userId) &&
+          validFinanceState(request.resource.data) &&
+          request.resource.data.activeGeneration == 'legacy' &&
+          (request.resource.data.phase == 'ready' ||
+            matchingRestoreManifest(userId, request.resource.data, 'staging'));
+        allow update: if stateId == 'current' && isOwnerAndNonAnonymous(userId) &&
+          validFinanceState(request.resource.data) &&
+          (request.resource.data == resource.data ||
+            (resource.data.phase == 'ready' &&
+              request.resource.data.phase == 'staging' &&
+              request.resource.data.activeGeneration == resource.data.activeGeneration &&
+              matchingRestoreManifest(userId, request.resource.data, 'staging')) ||
+            (resource.data.phase == 'staging' &&
+              request.resource.data.phase == 'ready' &&
+              (request.resource.data.activeGeneration == resource.data.activeGeneration ||
+                (request.resource.data.activeGeneration == resource.data.stagingGeneration &&
+                  matchingRestoreManifest(userId, resource.data, 'sealed')))));
+        allow delete: if false;
+      }
+
+      function validStagedFinanceDocument(generation, collection, documentId) {
+        return collection == 'savings_goals' ? (isValidUuid(documentId) &&
+          request.resource.data.uuid == documentId &&
+          isValidString(request.resource.data.title, 500) &&
+          request.resource.data.targetAmount is number &&
+          request.resource.data.targetAmount >= 0 &&
+          request.resource.data.targetAmount <= 999999999999 && // Max 1 trillion
+          isValidGoalPulse(request.resource.data) &&
+          isValidRecurringGoal(request.resource.data)) :
+          collection == 'accounts' ? (isValidUuid(documentId) &&
+          request.resource.data.uuid == documentId &&
+          request.resource.data.syncGeneration == generation &&
+          isValidString(request.resource.data.name, 200) &&
+          request.resource.data.currentBalance is number &&
+          request.resource.data.currentBalance >= 0 &&
+          request.resource.data.currentBalance <= 999999999999 &&
+          (!('goalAvailability' in request.resource.data) ||
+            request.resource.data.goalAvailability in ['availableNow', 'availableFromDate', 'trackingOnly']) &&
+          (!('note' in request.resource.data) || request.resource.data.note == null || isValidString(request.resource.data.note, 500))) :
+          collection == 'transactions' ? (isValidUuid(documentId) &&
+          request.resource.data.uuid == documentId &&
+          isValidUuid(request.resource.data.accountUuid) &&
+          isValidUuid(request.resource.data.goalUuid) &&
+          request.resource.data.amount is number &&
+          request.resource.data.amount > 0 &&
+          request.resource.data.amount <= 999999999999 &&
+          request.resource.data.transactionType in ['credit', 'debit'] &&
+          (!request.resource.data.keys().hasAny(['goalOccurrenceKey']) ||
+            request.resource.data.goalOccurrenceKey == null ||
+            isValidUuid(request.resource.data.goalOccurrenceKey)) &&
+          hasValidTransactionOccurrence(userId, generation, request.resource.data) &&
+          hasValidTransactionAccountParent(userId, generation, request.resource.data) &&
+          hasValidTransactionGoalParent(userId, generation, request.resource.data)) :
+          collection == 'goal_occurrences' ? (isValidUuid(documentId) &&
+          request.resource.data.uuid == documentId &&
+          isValidGoalOccurrence(request.resource.data) &&
+          hasValidOccurrenceParent(userId, generation, request.resource.data)) :
+          collection == 'account_balance_events' &&
+            request.resource.data.uuid == documentId &&
+            request.resource.data.accountUuid is string &&
+            request.resource.data.previousBalance is number &&
+            request.resource.data.previousBalance >= 0 &&
+            request.resource.data.newBalance is number &&
+            request.resource.data.newBalance >= 0;
+      }
+
+      match /finance_generations/{generation} {
+        allow read: if isOwner(userId);
+        allow create: if isOwnerAndNonAnonymous(userId) && isValidUuid(generation) &&
+          validFinanceManifest(userId, request.resource.data) &&
+          request.resource.data.state == 'staging' &&
+          getAfter(financeStatePath(userId)).data.phase == 'staging' &&
+          getAfter(financeStatePath(userId)).data.stagingGeneration == generation &&
+          getAfter(financeStatePath(userId)).data.activeGeneration ==
+            request.resource.data.previousGeneration &&
+          getAfter(financeStatePath(userId)).data.restoreHash == request.resource.data.snapshotHash;
+        allow update: if isOwnerAndNonAnonymous(userId) &&
+          validFinanceManifest(userId, request.resource.data) &&
+          (request.resource.data == resource.data ||
+            (canStageFinance(userId, generation) &&
+              request.resource.data.state == 'sealed' &&
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])));
+        allow delete: if false;
+        // Snapshot staging cannot execute a financial effect or change a copy.
+        match /{collection}/{documentId} {
+          allow create: if canStageFinance(userId, generation) &&
+            validStagedFinanceDocument(generation, collection, documentId);
+          allow update: if canStageFinance(userId, generation) &&
+            request.resource.data == resource.data &&
+            collection in ['savings_goals', 'accounts', 'transactions',
+              'goal_occurrences', 'account_balance_events'];
+        }
+        match /savings_goals/{goalUuid} {
+          // Users can read their own goals
+          allow read: if canReadFinance(userId, generation);
+
+          // Non-anonymous users can write their own goals
+          allow create: if canWriteFinance(userId, generation) &&
+            isValidUuid(goalUuid) &&
+            request.resource.data.uuid == goalUuid &&
+            isValidString(request.resource.data.title, 500) &&
+            request.resource.data.targetAmount is number &&
+            request.resource.data.targetAmount >= 0 &&
+            request.resource.data.targetAmount <= 999999999999 && // Max 1 trillion
+            isValidGoalPulse(request.resource.data) &&
+            isValidRecurringGoal(request.resource.data);
+
+          allow update: if canWriteFinance(userId, generation) &&
+            request.resource.data.uuid == goalUuid &&
+            isValidString(request.resource.data.title, 500) &&
+            request.resource.data.targetAmount is number &&
+            request.resource.data.targetAmount >= 0 &&
+            request.resource.data.targetAmount <= 999999999999 &&
+            isValidGoalPulse(request.resource.data) &&
+            isValidRecurringGoal(request.resource.data);
+
+          allow delete: if canWriteFinance(userId, generation);
+        }
+
+        match /goal_occurrences/{occurrenceUuid} {
+          allow read: if canReadFinance(userId, generation);
+          allow create: if canWriteFinance(userId, generation) &&
+            isValidUuid(occurrenceUuid) &&
+            request.resource.data.uuid == occurrenceUuid &&
+            isValidGoalOccurrence(request.resource.data) &&
+            hasValidOccurrenceParent(userId, generation, request.resource.data);
+          allow update: if canWriteFinance(userId, generation) &&
+            request.resource.data.uuid == occurrenceUuid &&
+            isValidGoalOccurrence(request.resource.data) &&
+            hasImmutableOccurrenceIdentity(request.resource.data) &&
+            hasValidOccurrenceParent(userId, generation, request.resource.data);
+          allow delete: if canWriteFinance(userId, generation) &&
+            occurrenceParentAllowsDelete(userId, generation, resource.data);
+        }
+
+        // ----------------------------------------
+        // Accounts Subcollection
+        // ----------------------------------------
+        match /accounts/{accountUuid} {
+          // Users can read their own accounts
+          allow read: if canReadFinance(userId, generation);
+
+          // Non-anonymous users can write their own accounts
+          allow create: if canWriteFinance(userId, generation) &&
+            isValidUuid(accountUuid) &&
+            request.resource.data.uuid == accountUuid &&
+            isValidString(request.resource.data.name, 200) &&
+            request.resource.data.currentBalance is number &&
+            request.resource.data.currentBalance >= 0 &&
+            request.resource.data.currentBalance <= 999999999999 &&
+            (!('goalAvailability' in request.resource.data) ||
+              request.resource.data.goalAvailability in ['availableNow', 'availableFromDate', 'trackingOnly']) &&
+            (!('note' in request.resource.data) || request.resource.data.note == null || isValidString(request.resource.data.note, 500));
+
+          allow update: if canWriteFinance(userId, generation) &&
+            request.resource.data.uuid == accountUuid &&
+            managedAccountUpdate(generation, accountUuid) &&
+            isValidString(request.resource.data.name, 200) &&
+            request.resource.data.currentBalance is number &&
+            request.resource.data.currentBalance >= 0 &&
+            request.resource.data.currentBalance <= 999999999999 &&
+            (!('goalAvailability' in request.resource.data) ||
+              request.resource.data.goalAvailability in ['availableNow', 'availableFromDate', 'trackingOnly']) &&
+            (!('note' in request.resource.data) || request.resource.data.note == null || isValidString(request.resource.data.note, 500));
+
+          // App account removal is a soft delete. A client hard delete can
+          // strand historical transactions that still reference this account.
+          allow delete: if false;
+        }
+
+        match /account_balance_events/{eventUuid} {
+          allow read: if canReadFinance(userId, generation);
+          function validBalanceEvent() {
+            return
+            request.resource.data.uuid == eventUuid &&
+            request.resource.data.accountUuid is string &&
+            request.resource.data.previousBalance is number &&
+            request.resource.data.newBalance is number &&
+            request.resource.data.previousBalance >= 0 &&
+            request.resource.data.newBalance >= 0;
+          }
+          function financialReceipt() {
+            let event = request.resource.data;
+            let account = getAfter(financeDocument(userId, generation, 'accounts', event.accountUuid)).data;
+            return event.financialOperationVersion == 1 &&
+              event.intent.entity == 'ledgerOperation' && event.intent.version == 1 &&
+              event.intent.operationId == eventUuid && event.intent.userId == userId &&
+              event.intent.uuid == event.accountUuid &&
+              account.ledgerOperationId == eventUuid && managedLedger(account) &&
+              account.currentBalance == event.newBalance;
+          }
+          allow create: if canWriteFinance(userId, generation) && validBalanceEvent() &&
+            (!('financialOperationVersion' in request.resource.data) || financialReceipt());
+          // Receipts are immutable even when the same client retries. A cloud
+          // transaction reads the existing intent and performs no second write.
+          allow update: if canWriteFinance(userId, generation) && validBalanceEvent() &&
+            ((!('financialOperationVersion' in resource.data) &&
+                !('financialOperationVersion' in request.resource.data)) ||
+              request.resource.data == resource.data);
+          allow delete: if false;
+        }
+
+        // ----------------------------------------
+        // Transactions Subcollection
+        // ----------------------------------------
+        match /transactions/{transactionUuid} {
+          // Users can read their own transactions
+          allow read: if canReadFinance(userId, generation);
+
+          // Non-anonymous users can write their own transactions
+          allow create: if canWriteFinance(userId, generation) &&
+            isValidUuid(transactionUuid) &&
+            managedTransactionWrite(generation) &&
+            request.resource.data.uuid == transactionUuid &&
+            isValidUuid(request.resource.data.accountUuid) &&
+            isValidUuid(request.resource.data.goalUuid) &&
+            request.resource.data.amount is number &&
+            request.resource.data.amount > 0 &&
+            request.resource.data.amount <= 999999999999 &&
+            request.resource.data.transactionType in ['credit', 'debit'] &&
+            (!request.resource.data.keys().hasAny(['goalOccurrenceKey']) ||
+              request.resource.data.goalOccurrenceKey == null ||
+              isValidUuid(request.resource.data.goalOccurrenceKey)) &&
+            hasValidTransactionOccurrence(userId, generation, request.resource.data) &&
+            hasValidTransactionAccountParent(userId, generation, request.resource.data) &&
+            hasValidTransactionGoalParent(userId, generation, request.resource.data);
+
+          allow update: if canWriteFinance(userId, generation) &&
+            request.resource.data.uuid == transactionUuid &&
+            managedTransactionWrite(generation) &&
+            isValidUuid(request.resource.data.accountUuid) &&
+            isValidUuid(request.resource.data.goalUuid) &&
+            request.resource.data.amount is number &&
+            request.resource.data.amount > 0 &&
+            request.resource.data.amount <= 999999999999 &&
+            request.resource.data.transactionType in ['credit', 'debit'] &&
+            (!request.resource.data.keys().hasAny(['goalOccurrenceKey']) ||
+              request.resource.data.goalOccurrenceKey == null ||
+              isValidUuid(request.resource.data.goalOccurrenceKey)) &&
+            hasValidTransactionOccurrence(userId, generation, request.resource.data) &&
+            hasValidTransactionAccountUpdate(userId, generation, request.resource.data, resource.data) &&
+            hasValidTransactionGoalParent(userId, generation, request.resource.data);
+
+          allow delete: if canWriteFinance(userId, generation) &&
+            !managedLedger(resource.data) &&
+            (!exists(financeDocument(userId, generation, 'accounts', resource.data.accountUuid)) ||
+              !managedLedger(get(financeDocument(userId, generation, 'accounts', resource.data.accountUuid)).data)) &&
+            transactionParentAllowsDelete(userId, generation, resource.data);
+        }
+
+        // ----------------------------------------
+
+      }
+
+      // AI Allowance Subcollection (legacy path name retained for compatibility)
+      // ----------------------------------------
+      match /billing/{billingDocId} {
+        // Users can read their own AI allowance data
+        allow read: if isOwner(userId);
+        // Historic balances are readable, but only the trusted server may
+        // create or change allowance state after the callable cutover.
+        allow write: if false;
+        
+        // Ledger subcollection
+        match /ledger/{entryId} {
+          // Users can read their own ledger entries
+          allow read: if isOwner(userId);
+          // Legacy grant and usage history is immutable to clients.
+          allow write: if false;
+        }
+      }
+
+      // Callable responses expose allowance and request state. Clients never
+      // access these server-owned documents directly.
+      match /saathi_allowance_days/{dayKey} {
+        allow read, write: if false;
+      }
+
+      match /saathi_requests/{requestId} {
+        allow read, write: if false;
+      }
+
+      // Generated text is returned only through an authenticated callable.
+      match /saathi_request_results/{requestId} {
+        allow read, write: if false;
+      }
+
+      // The activity screen may read the server's immutable usage history.
+      match /saathi_usage_ledger/{requestId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      // Immutable permanent-credit receipts, separate from the legacy ledger.
+      // Only the server can issue grants; the wallet itself stays private.
+      match /saathi_credit_grants/{grantId} {
+        allow read: if isOwner(userId) && isNonAnonymousUser();
+        allow write: if false;
+      }
+
+      // One private subscription-interest record per authenticated account.
+      // Leaving revokes consent but retains the record for audit and aggregate
+      // market-interest analysis. Cross-user reads and client deletion remain
+      // denied; future launch exports use privileged administrative access.
+      match /saathi_subscription_interest/{interestId} {
+        function validWaitlistEmail(email) {
+          return email is string &&
+            email.size() >= 3 && email.size() <= 254 &&
+            email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$');
+        }
+
+        function validWaitlistRecord() {
+          return interestId == 'current' &&
+            request.resource.data.keys().hasOnly([
+              'userId', 'email', 'active', 'emailConsent', 'source',
+              'schemaVersion', 'createdAt', 'updatedAt'
+            ]) &&
+            request.resource.data.userId == userId &&
+            validWaitlistEmail(request.resource.data.email) &&
+            request.resource.data.active is bool &&
+            request.resource.data.emailConsent == request.resource.data.active &&
+            request.resource.data.source in ['ai_usage', 'allowance_exhausted'] &&
+            request.resource.data.schemaVersion == 1 &&
+            request.resource.data.createdAt is timestamp &&
+            request.resource.data.updatedAt == request.time;
+        }
+
+        allow read: if isOwnerAndNonAnonymous(userId) &&
+          interestId == 'current';
+        allow create: if isOwnerAndNonAnonymous(userId) &&
+          validWaitlistRecord() &&
+          request.resource.data.active == true &&
+          request.resource.data.createdAt == request.time;
+        allow update: if isOwnerAndNonAnonymous(userId) &&
+          validWaitlistRecord() &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if false;
+      }
+      
+      // ----------------------------------------
+      // Conversation Memory Subcollection
+      // ----------------------------------------
+      match /conversation_memory/{contextUuid} {
+        // Users can read their own conversation memory
+        allow read: if isOwner(userId);
+        
+        // Users can write their own conversation memory
+        allow write: if isOwner(userId) && isNonAnonymousUser() &&
+          isValidUuid(contextUuid);
+      }
+      
+      // ----------------------------------------
+      // Conversation Embeddings Subcollection (for AI insights)
+      // ----------------------------------------
+      match /conversation_embeddings/{contextUuid} {
+        // Users can read their own embeddings
+        allow read: if isOwner(userId);
+        
+        // Users can write their own embeddings
+        allow write: if isOwner(userId) && isNonAnonymousUser() &&
+          isValidUuid(contextUuid);
+      }
+      
+      // ----------------------------------------
+      // Conversations Subcollection (Chat history)
+      // ----------------------------------------
+      match /conversations/{conversationId} {
+        // Users can read their own conversations
+        allow read: if isOwner(userId);
+        
+        // Non-anonymous users can create conversations
+        allow create: if isOwnerAndNonAnonymous(userId) &&
+          request.resource.data.userId == userId &&
+          isValidString(request.resource.data.title, 200);
+        
+        // Users can update their own conversations
+        allow update: if isOwnerAndNonAnonymous(userId) &&
+          request.resource.data.userId == userId &&
+          isValidString(request.resource.data.title, 200);
+        
+        // Users can delete their own conversations
+        allow delete: if isOwnerAndNonAnonymous(userId);
+        
+        // Messages subcollection within conversations
+        match /messages/{messageId} {
+          // Users can read messages in their own conversations
+          allow read: if isOwner(userId);
+          
+          // Users can add messages to their own conversations
+          allow create: if isOwnerAndNonAnonymous(userId) &&
+            request.resource.data.text is string &&
+            request.resource.data.text.size() <= 10000 && // Max 10K chars per message
+            request.resource.data.isBot is bool &&
+            request.resource.data.timestamp is int;
+          
+          // Messages are immutable - no updates
+          allow update: if false;
+          
+          // Users can delete messages (for cleanup)
+          allow delete: if isOwnerAndNonAnonymous(userId);
+        }
+      }
+    }
+    
+    // ==========================================
+    // Default: Deny All
+    // ==========================================
+    
+    // Any collection not explicitly defined above is denied
+    // This is a security best practice
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

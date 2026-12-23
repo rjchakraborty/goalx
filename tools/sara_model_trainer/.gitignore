@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+checkpoints/
+data/train.jsonl
+data/val.jsonl
+artifacts/**/model_fp32.onnx
+artifacts/**/*.onnx
+artifacts/**/*.onnx.data
+artifacts/**/*.zip
+!artifacts/goalx-sara-nlu-v1/intent_labels.json
+!artifacts/goalx-sara-nlu-v1/model_manifest.json
+!artifacts/goalx-sara-nlu-v1/tokenizer_parity_fixture.json
+!artifacts/goalx-sara-nlu-v1/vocab.txt

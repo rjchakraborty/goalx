@@ -1,0 +1,23 @@
+appId: com.goal.finance
+name: Enable paid Smart Suggestions
+tags:
+  - ui
+  - settings
+  - money-guide
+---
+- launchApp:
+    clearState: false
+- tapOn: "Dashboard"
+- tapOn: "Settings"
+- assertVisible: "Appearance"
+- swipe:
+    start: 50%, 75%
+    end: 50%, 25%
+    duration: 500
+- assertVisible: '(?s).*Smart suggestions.*AI-powered answer suggestions.*'
+- runFlow:
+    when:
+      visible: '(?s).*Using static suggestions.*'
+    commands:
+      - tapOn: '(?s).*Smart suggestions.*AI-powered answer suggestions.*'
+- assertNotVisible: "Using static suggestions (no credits used)"

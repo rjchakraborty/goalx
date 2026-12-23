@@ -1,0 +1,198 @@
+appId: com.goal.finance
+name: First saving journey on an empty disposable signed-in user
+tags:
+  - first-saving
+  - regression
+# Requires a newly signed-in disposable Firebase user with no finance records.
+# Run separately before the ordered smoke suite creates an eligible account.
+---
+- launchApp
+- assertVisible: Dashboard
+- tapOn: Create goal
+- tapOn:
+    id: goal-create-name
+- inputText: "First Saving ${RUN_ID}"
+- pressKey: Enter
+- tapOn:
+    id: goal-create-mode-oneTime
+- tapOn:
+    id: goal-create-target-amount
+- inputText: "5000"
+- pressKey: Enter
+- tapOn:
+    id: goal-create-category
+- tapOn: Emergency fund
+- tapOn:
+    id: goal-create-priority
+- tapOn: High
+- scrollUntilVisible:
+    element:
+      id: goal-create-submit
+    direction: DOWN
+- assertVisible: "(?s).*Choose target date.*"
+- takeScreenshot: first-saving-date-unset
+- tapOn:
+    id: goal-create-submit
+- assertVisible: "(?s).*Choose a target date before saving.*"
+- takeScreenshot: first-saving-date-required
+- tapOn:
+    id: goal-create-target-date
+- tapOn: CANCEL
+- assertVisible: "(?s).*Choose target date.*"
+- takeScreenshot: first-saving-date-cancelled
+- tapOn:
+    id: goal-create-target-date
+- tapOn: OK
+- assertNotVisible: "(?s).*Choose a target date before saving.*"
+- takeScreenshot: first-saving-date-chosen
+- tapOn:
+    id: goal-create-submit
+- extendedWaitUntil:
+    visible: "(?s).*First Saving ${RUN_ID}.*"
+    timeout: 20000
+- tapOn: "(?s).*First Saving ${RUN_ID}.*"
+- assertVisible: "(?s).*Emergency fund planning.*Choose a target that fits.*"
+- takeScreenshot: first-saving-educational-guidance
+- scrollUntilVisible:
+    element: Record saving
+    direction: DOWN
+- tapOn: Record saving
+- assertVisible: "(?s).*Add an account first so GoalX.*"
+- takeScreenshot: first-saving-empty-account-selector
+- tapOn: Add an account
+- tapOn:
+    text: Add account
+    below:
+      text: "(?s)^Goal availability.*"
+- assertVisible: "(?s).*Choose an account type.*"
+- assertVisible: "(?s)^What are you tracking\\?.*"
+- assertNotVisible: SAVE TRANSACTION
+- takeScreenshot: first-saving-invalid-account-stays-in-form
+- tapOn: Back
+- assertNotVisible: Record a saving
+- assertNotVisible: SAVE TRANSACTION
+- takeScreenshot: first-saving-account-cancelled
+- tapOn: Record saving
+- tapOn: Add an account
+- tapOn:
+    id: account-type
+- tapOn: Bank account
+- tapOn: Nickname
+- inputText: "Tracking QA ${RUN_ID}"
+- tapOn:
+    id: account-current-amount
+- inputText: "2000"
+- pressKey: Enter
+- tapOn: "(?s)^Goal availability.*"
+- tapOn: "(?s).*Availability.*Available now.*"
+- tapOn: Track only — not for goals
+- scrollUntilVisible:
+    element:
+      id: account-create-submit
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: account-create-submit
+- extendedWaitUntil:
+    visible: Record a saving
+    timeout: 20000
+- assertVisible: "(?s).*Add an account first so GoalX.*"
+- assertNotVisible: "(?s)^Tracking QA ${RUN_ID}.*"
+- assertNotVisible: SAVE TRANSACTION
+- takeScreenshot: first-saving-tracking-only-excluded
+- killApp
+- launchApp
+- tapOn: "(?s).*First Saving ${RUN_ID}.*"
+- scrollUntilVisible:
+    element: Record saving
+    direction: DOWN
+- tapOn: Record saving
+- assertVisible: "(?s).*Add an account first so GoalX.*"
+- tapOn: Add an account
+- tapOn:
+    id: account-type
+- tapOn: Bank account
+- tapOn: Nickname
+- inputText: "Saving QA ${RUN_ID}"
+- tapOn:
+    id: account-current-amount
+- inputText: "2000"
+- pressKey: Enter
+- tapOn:
+    text: Add account
+    below:
+      text: "(?s)^Goal availability.*"
+- extendedWaitUntil:
+    visible: Record a saving
+    timeout: 20000
+- assertNotVisible: SAVE TRANSACTION
+- takeScreenshot: first-saving-source-choice-required
+- tapOn: "(?s).*Saving QA ${RUN_ID}.*Bank Account.*"
+- assertVisible: "Adds money to this account and saves it toward this goal."
+- tapOn:
+    id: goal-transaction-amount
+- inputText: "100.25"
+- pressKey: Enter
+- scrollUntilVisible:
+    element: SAVE TRANSACTION
+    direction: DOWN
+- takeScreenshot: first-saving-credit-review
+- tapOn:
+    text: SAVE TRANSACTION
+    enabled: true
+- extendedWaitUntil:
+    notVisible: SAVE TRANSACTION
+    timeout: 20000
+- scrollUntilVisible:
+    element: Set a saving rhythm
+    direction: UP
+- tapOn: Set a saving rhythm
+- assertVisible: "(?s).*Calculated pace to target date.*"
+- assertVisible: "(?s).*No fixed day.*"
+- assertVisible: "(?s).*arithmetic, not an affordability recommendation.*"
+- takeScreenshot: first-saving-pulse-blank
+- tapOn: Save rhythm
+- assertVisible: "(?s).*Enter a valid monthly amount.*"
+- takeScreenshot: first-saving-pulse-blank-rejected
+- tapOn:
+    id: goal-pulse-monthly-commitment
+- inputText: "600.25"
+- pressKey: Enter
+- tapOn: Save rhythm
+- extendedWaitUntil:
+    notVisible: Save rhythm
+    timeout: 20000
+- killApp
+- launchApp
+- tapOn: "(?s).*First Saving ${RUN_ID}.*"
+- scrollUntilVisible:
+    element: "(?s).*100.25 recorded of .*600.25 this month.*"
+    direction: DOWN
+- assertNotVisible: "(?s).*Check-in day:.*"
+- takeScreenshot: first-saving-first-relaunch
+- scrollUntilVisible:
+    element: Adjust
+    direction: DOWN
+    timeout: 15000
+- tapOn: Adjust
+- assertVisible: "600.25"
+- assertVisible: "(?s).*No fixed day.*"
+- takeScreenshot: first-saving-pulse-edit-preserved
+- tapOn:
+    id: goal-pulse-monthly-commitment
+- eraseText
+- inputText: "1234.56"
+- pressKey: Enter
+- tapOn: "(?s).*Monthly check-in day.*No fixed day.*|(?s).*No fixed day.*Monthly check-in day.*"
+- tapOn: Day 7
+- tapOn: Save rhythm
+- killApp
+- launchApp
+- tapOn: "(?s).*First Saving ${RUN_ID}.*"
+- scrollUntilVisible:
+    element: Adjust
+    direction: DOWN
+- tapOn: Adjust
+- assertVisible: "1,234.56"
+- assertVisible: "(?s).*Day 7.*"
+- takeScreenshot: first-saving-edited-pulse-relaunch

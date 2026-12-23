@@ -1,0 +1,333 @@
+appId: com.goal.finance
+name: GoalX v1.1.0 Ritual and Clarity visual E2E journey
+tags:
+  - v1_1_0
+  - visual
+  - ritual-clarity
+---
+# Clean guest session with App Check debug token preserved cleanly per platform:
+# iOS uses clearKeychain: true; Android uses clearState: false after
+# prepare_android_app_check_debug.py pre-seeds App Check debug storage.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - launchApp:
+          clearState: false
+          clearKeychain: true
+          arguments:
+            GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - launchApp:
+          clearState: false
+          arguments:
+            GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Continue as Guest
+    timeout: 25000
+- tapOn: Continue as Guest
+- extendedWaitUntil:
+    visible: '(?s).*(Quick Setup \(1/4\)|Quick 60-second setup|Dashboard).*'
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: Quick Setup (1/4)
+    commands:
+      - tapOn: Skip
+      - extendedWaitUntil:
+          visible: Quick 60-second setup
+          timeout: 15000
+- extendedWaitUntil:
+    visible: Quick 60-second setup
+    timeout: 10000
+- takeScreenshot: v110-01-dashboard-empty-light
+- runFlow:
+    when:
+      visible: Quick 60-second setup
+    commands:
+      - tapOn: Quick 60-second setup
+- extendedWaitUntil:
+    visible: Quick Setup (1/4)
+    timeout: 15000
+- assertVisible: Display Currency
+- takeScreenshot: v110-02-guided-step1-light
+- tapOn: Continue
+- extendedWaitUntil:
+    visible: Quick Setup (2/4)
+    timeout: 10000
+- tapOn: Monthly take-home income (optional)
+- inputText: "6000"
+- tapOn: Monthly core expenses (optional)
+- inputText: "3500"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: space
+          commands:
+            - tapOn: Your monthly rhythm
+- extendedWaitUntil:
+    visible: '(?s).*Estimated monthly surplus:.*'
+    timeout: 10000
+- takeScreenshot: v110-03-guided-step2-light
+- tapOn: Continue
+- extendedWaitUntil:
+    visible: Quick Setup (3/4)
+    timeout: 10000
+- assertVisible: '(?s).*Emergency Fund.*'
+- assertVisible: '(?s).*Annual Bills & Insurance.*'
+- takeScreenshot: v110-04-guided-step3-light
+- tapOn: Continue
+- extendedWaitUntil:
+    visible: Quick Setup (4/4)
+    timeout: 10000
+- tapOn: Current balance (optional)
+- inputText: "4000"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: space
+          commands:
+            - tapOn: Add your first account
+- takeScreenshot: v110-05-guided-step4-light
+- tapOn: Finish Setup
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- extendedWaitUntil:
+    visible: '(?s).*Emergency Fund.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v110-06-dashboard-populated-light
+- extendedWaitUntil:
+    notVisible: '(?s).*Setup complete.*'
+    timeout: 10000
+- tapOn: '^Plan$'
+- extendedWaitUntil:
+    visible: '(?s).*Payday Split Ritual.*'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v110-07-plan-light
+- scrollUntilVisible:
+    element: '(?s).*Monthly Rhythm.*'
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: '(?s).*Monthly Rhythm.*'
+- assertVisible: '(?s).*Take-home income.*'
+- assertVisible: '(?s).*Core expenses.*'
+- assertVisible: '(?s).*Estimated monthly surplus.*'
+- assertVisible: '(?s).*Payday date.*'
+- scrollUntilVisible:
+    element: '(?s).*Commitments & Upcoming Bills.*'
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: '(?s).*Commitments & Upcoming Bills.*'
+- scrollUntilVisible:
+    element: '^Payday Split$'
+    direction: UP
+    timeout: 10000
+- tapOn:
+    text: '^Payday Split$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Monthly surplus to allocate.*'
+    timeout: 10000
+- extendedWaitUntil:
+    visible: '(?s).*Suggested allocation.*'
+    timeout: 10000
+- tapOn:
+    text: Lock amount
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v110-08-payday-split-light
+- tapOn: '(?s).*Record [0-9]+ Saving.*'
+- extendedWaitUntil:
+    visible: '(?s).*Payday Split Ritual.*'
+    timeout: 15000
+- assertVisible: '^Split Again$'
+- tapOn: '^Accounts$'
+- extendedWaitUntil:
+    visible: '(?s).*Primary Bank Savings.*'
+    timeout: 10000
+- assertVisible: '(?s).*Free cash.*'
+- assertVisible: '(?s).*In goals.*'
+- takeScreenshot: v110-09-accounts-light
+- tapOn: '^Dashboard$'
+- extendedWaitUntil:
+    visible: View All
+    timeout: 10000
+- tapOn: View All
+- extendedWaitUntil:
+    visible: '(?s).*Emergency Fund.*'
+    timeout: 10000
+- tapOn: '(?s).*Emergency Fund.*'
+- extendedWaitUntil:
+    visible: Edit Goal
+    timeout: 15000
+- scrollUntilVisible:
+    element: Record saving
+    direction: DOWN
+    timeout: 10000
+- tapOn: Record saving
+- extendedWaitUntil:
+    visible: Record a saving
+    timeout: 10000
+- tapOn: '(?s).*Primary Bank Savings.*'
+- extendedWaitUntil:
+    visible: '(?s).*Shorthand converts automatically.*'
+    timeout: 10000
+- assertVisible: '(?s).*Free:.*'
+- takeScreenshot: v110-10-goal-details-light
+- tapOn: '^\+\$50$'
+- tapOn:
+    text: SAVE TRANSACTION
+    enabled: true
+- extendedWaitUntil:
+    visible: Edit Goal
+    timeout: 15000
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Goals
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "7%, 10%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: '^Back$'
+          retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 10000
+- tapOn: Profile
+- extendedWaitUntil:
+    visible: '(?s).*Settings.*Theme, currency.*'
+    timeout: 10000
+- tapOn: '(?s).*Settings.*Theme, currency.*'
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: Dark theme. Always use dark theme
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element: '(?s)^Run 60-second setup.*'
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- assertVisible: Privacy & Experience
+- assertVisible: '(?s).*Anonymous feature insights.*'
+- takeScreenshot: v110-11-settings-dark
+- tapOn:
+    text: '(?s)^Run 60-second setup.*'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Quick Setup (1/4)
+    timeout: 10000
+- takeScreenshot: v110-12-guided-setup-dark
+- tapOn: Skip
+- extendedWaitUntil:
+    visible: Privacy & Experience
+    timeout: 10000
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v110-13-dashboard-dark
+- tapOn: '^Plan$'
+- extendedWaitUntil:
+    visible: '(?s).*Payday Split Ritual.*'
+    timeout: 10000
+- assertVisible: '^Split Again$'
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v110-14-plan-dark
+- tapOn:
+    text: '^Split Again$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Monthly surplus to allocate.*'
+    timeout: 10000
+- extendedWaitUntil:
+    visible: '(?s).*Suggested allocation.*'
+    timeout: 10000
+- takeScreenshot: v110-15-payday-split-dark
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Payday Split Ritual.*'
+    timeout: 10000
+- tapOn: '^Accounts$'
+- extendedWaitUntil:
+    visible: '(?s).*Free cash.*'
+    timeout: 10000
+- takeScreenshot: v110-16-accounts-dark
+- tapOn: Profile
+- extendedWaitUntil:
+    visible: '(?s).*Settings.*Theme, currency.*'
+    timeout: 10000
+- tapOn: '(?s).*Settings.*Theme, currency.*'
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: Light theme. Always use light theme
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "7%, 10%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: '^Back$'
+          retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Accounts
+    timeout: 10000

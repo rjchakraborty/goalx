@@ -1,0 +1,167 @@
+appId: com.goal.finance
+name: Sara subscription waitlist lifecycle
+tags:
+  - ai
+  - firestore
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Sara"
+- extendedWaitUntil:
+    visible: "(?s).*Sara.*Your money companion.*"
+    timeout: 20000
+- tapOn: "(?s).*AI allowance (remaining|unavailable).*View usage.*"
+- extendedWaitUntil:
+    visible: "AI Usage"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Notification email"
+    direction: DOWN
+    timeout: 20000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - longPressOn:
+          id: "saathi-waitlist-email"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "saathi-waitlist-email"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          id: "saathi-waitlist-email"
+- runFlow:
+    when:
+      visible: "Select [Aa]ll"
+    commands:
+      - tapOn: "Select [Aa]ll"
+- eraseText: 100
+- inputText: "${MAESTRO_WAITLIST_EMAIL}"
+- assertVisible:
+    id: "saathi-waitlist-email"
+- takeScreenshot: saathi-waitlist-contact-ready
+- pressKey: Enter
+- extendedWaitUntil:
+    notVisible:
+      id: "saathi-waitlist-email"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "(?s).*You’re on the Sara waitlist.*${MAESTRO_WAITLIST_EMAIL}.*"
+    timeout: 20000
+- takeScreenshot: saathi-waitlist-joined
+- launchApp:
+    clearState: false
+    stopApp: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Sara"
+- extendedWaitUntil:
+    visible: "(?s).*Sara.*Your money companion.*"
+    timeout: 20000
+- tapOn: "(?s).*AI allowance (remaining|unavailable).*View usage.*"
+- extendedWaitUntil:
+    visible: "AI Usage"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "(?s).*You’re on the Sara waitlist.*${MAESTRO_WAITLIST_EMAIL}.*"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: saathi-waitlist-restart-persistence
+- tapOn: "Change email"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - longPressOn:
+          id: "saathi-waitlist-email"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "saathi-waitlist-email"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          id: "saathi-waitlist-email"
+- runFlow:
+    when:
+      visible: "Select [Aa]ll"
+    commands:
+      - tapOn: "Select [Aa]ll"
+- eraseText: 100
+- inputText: "${MAESTRO_E2E_EMAIL}"
+- assertVisible:
+    id: "saathi-waitlist-email"
+- takeScreenshot: saathi-waitlist-updated-contact-ready
+- pressKey: Enter
+- extendedWaitUntil:
+    notVisible:
+      id: "saathi-waitlist-email"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "(?s).*You’re on the Sara waitlist.*${MAESTRO_E2E_EMAIL}.*"
+    timeout: 20000
+- takeScreenshot: saathi-waitlist-email-updated
+- tapOn: "Leave waitlist"
+- scrollUntilVisible:
+    element:
+      text: "(?s).*You previously left the waitlist[.] Joining again restores email consent[.].*"
+    direction: DOWN
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "(?s).*You previously left the waitlist[.] Joining again restores email consent[.].*"
+    timeout: 20000
+- takeScreenshot: saathi-waitlist-left
+- launchApp:
+    clearState: false
+    stopApp: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Sara"
+- extendedWaitUntil:
+    visible: "(?s).*Sara.*Your money companion.*"
+    timeout: 20000
+- tapOn: "(?s).*AI allowance (remaining|unavailable).*View usage.*"
+- extendedWaitUntil:
+    visible: "AI Usage"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "(?s).*You previously left the waitlist[.] Joining again restores email consent[.].*"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: saathi-waitlist-left-after-restart
+- tapOn: "Notify me when subscriptions launch"
+- extendedWaitUntil:
+    visible: "(?s).*You’re on the Sara waitlist.*"
+    timeout: 20000
+- takeScreenshot: saathi-waitlist-rejoined
+- tapOn: "Leave waitlist"
+- scrollUntilVisible:
+    element:
+      text: "(?s).*You previously left the waitlist[.] Joining again restores email consent[.].*"
+    direction: DOWN
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "(?s).*You previously left the waitlist[.] Joining again restores email consent[.].*"
+    timeout: 20000
+- takeScreenshot: saathi-waitlist-final-consent-revoked

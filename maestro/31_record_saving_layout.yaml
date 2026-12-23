@@ -1,0 +1,107 @@
+appId: com.goal.finance
+name: Record saving keyboard and cancellation layout
+tags:
+  - smoke
+  - phase2
+  - visual
+---
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible: "(?s).*Pulse Goal ${RUN_ID}.*"
+    timeout: 20000
+- takeScreenshot: task85-00-dashboard-entry
+- tapOn: "(?s).*Pulse Goal ${RUN_ID}.*"
+- scrollUntilVisible:
+    element: "Record saving"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- tapOn: "Record saving"
+- extendedWaitUntil:
+    visible: "Which account did you save into?"
+    timeout: 10000
+- tapOn: "(?s).*Maestro Fund ${RUN_ID}.*"
+- extendedWaitUntil:
+    visible:
+      id: "goal-transaction-save"
+      enabled: false
+    timeout: 10000
+- takeScreenshot: task98-01-initial-keyboard
+- inputText: "0"
+- scrollUntilVisible:
+    element: "Amount must be greater than zero."
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: "Amount must be greater than zero."
+- assertVisible:
+    id: "goal-transaction-save"
+    enabled: false
+- takeScreenshot: task98-02-invalid-keyboard
+- tapOn:
+    id: goal-transaction-amount
+- eraseText
+- inputText: "2000"
+- assertVisible:
+    id: "goal-transaction-save"
+    enabled: true
+- scrollUntilVisible:
+    element: "now"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- tapOn: "now"
+- assertVisible: "Cancel"
+- assertVisible: "OK"
+- takeScreenshot: task98-03-date-cancel
+- tapOn: "Cancel"
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: task98-04-note-keyboard
+- inputText: "Layout check"
+- assertVisible:
+    id: "goal-transaction-save"
+    enabled: true
+- takeScreenshot: task98-05-note-filled
+- pressKey: Enter
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - runFlow:
+          when:
+            visible:
+              id: "goal-transaction-save"
+          commands:
+            - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: 50%, 10%
+- extendedWaitUntil:
+    notVisible:
+      id: "goal-transaction-save"
+    timeout: 10000
+- scrollUntilVisible:
+    element: '(?s)^Goal Pulse.*1500\.00 recorded of .*6000\.00 this month.*4500\.00 left.*'
+    direction: UP
+    timeout: 15000
+    centerElement: true
+- takeScreenshot: task98-06-cancel-preserved
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible: "(?s).*Pulse Goal ${RUN_ID}.*"
+    timeout: 20000
+- tapOn: "(?s).*Pulse Goal ${RUN_ID}.*"
+- scrollUntilVisible:
+    element: '(?s)^Goal Pulse.*1500\.00 recorded of .*6000\.00 this month.*4500\.00 left.*'
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- takeScreenshot: task98-07-cancel-restart-preserved

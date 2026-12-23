@@ -1,0 +1,135 @@
+appId: com.goal.finance
+name: Dashboard hierarchy enlarged text
+tags:
+  - visual
+  - dashboard
+  - accessibility
+---
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- tapOn: Dashboard
+- scrollUntilVisible:
+    element: 'Search goals, transactions, accounts…'
+    direction: UP
+    timeout: 20000
+    centerElement: false
+- assertVisible: Goals
+- assertVisible: View All
+- takeScreenshot: task100-large-00-populated-top
+- scrollUntilVisible:
+    element: '(?s).*Pulse Goal ${RUN_ID}.*'
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- assertVisible: '(?s).*Pulse Goal ${RUN_ID}.*'
+- takeScreenshot: task100-large-01-goal-stack
+- repeat:
+    times: 20
+    commands:
+      - runFlow:
+          when:
+            notVisible: This month
+          commands:
+            - scroll
+- assertVisible: This month
+- scrollUntilVisible:
+    element: '(?s).*Pulse Goal ${RUN_ID}.*Goal Pulse.*'
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- assertVisible: '(?s).*Pulse Goal ${RUN_ID}.*Goal Pulse.*'
+- scrollUntilVisible:
+    element: Record saving
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: Record saving
+- takeScreenshot: task100-large-02-pulse-summary
+- repeat:
+    times: 20
+    commands:
+      - runFlow:
+          when:
+            notVisible: '(?s)^Maestro Fund ${RUN_ID}.*-\$500\.00$'
+          commands:
+            - scroll
+- assertVisible: Recent transactions
+- assertVisible: '(?s)^Maestro Fund ${RUN_ID}.*-\$500\.00$'
+- scrollUntilVisible:
+    element: '(?s)^Maestro Fund ${RUN_ID}.*\+\$2000\.00$'
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: '(?s)^Maestro Fund ${RUN_ID}.*\+\$2000\.00$'
+- takeScreenshot: task100-large-03-recent-transactions
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- tapOn: Dashboard
+- scrollUntilVisible:
+    element: 'Search goals, transactions, accounts…'
+    direction: UP
+    timeout: 20000
+    centerElement: false
+- assertVisible: Goals
+- assertVisible: View All
+- takeScreenshot: task100-large-04-cold-restart
+- tapOn: 'Search goals, transactions, accounts…'
+- inputText: ${RUN_ID}
+- extendedWaitUntil:
+    visible: '(?s).*Pulse Goal ${RUN_ID}.*'
+    timeout: 15000
+- assertVisible:
+    id: dashboard-search-results
+- assertVisible: 'Goals, 2 results'
+- assertVisible:
+    id: search-result-goal-0
+- assertNotVisible: View All
+- takeScreenshot: task121-large-00-search-focused
+- scrollUntilVisible:
+    element:
+      id: search-result-account-0
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: 'Transactions, 2 results'
+- assertVisible: 'Accounts, 1 result'
+- assertVisible:
+    id: search-result-account-0
+- assertNotVisible: View All
+- takeScreenshot: task121-large-01-account-result-visible
+- tapOn:
+    id: search-result-account-0
+- extendedWaitUntil:
+    visible: Account Details
+    timeout: 10000
+- assertVisible: '(?s).*Maestro Fund ${RUN_ID}.*'
+- takeScreenshot: task121-large-02-account-result-opened
+- tapOn: '^Back$'
+- extendedWaitUntil:
+    visible:
+      id: dashboard-search-results
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: search-clear
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- tapOn:
+    id: search-clear
+- extendedWaitUntil:
+    visible: View All
+    timeout: 10000
+- assertNotVisible:
+    id: dashboard-search-results
+- takeScreenshot: task121-large-03-search-cleared

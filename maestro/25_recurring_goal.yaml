@@ -1,0 +1,101 @@
+appId: com.goal.finance
+name: Create and inspect a recurring EMI reserve
+tags:
+  - recurring-goal
+  - smoke
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Create goal"
+- extendedWaitUntil:
+    visible: "Create New Goal"
+    timeout: 10000
+- runFlow:
+    when:
+      visible: "(?s)^Draft restored.*unfinished form.*$"
+    commands:
+      - takeScreenshot: "recurring-draft-restored-before-clear"
+      - tapOn: "Clear"
+      - assertNotVisible: "(?s)^Draft restored.*$"
+      - takeScreenshot: "recurring-draft-cleared"
+- tapOn:
+    id: "goal-create-name"
+- eraseText: 200
+- inputText: "EMI Reserve ${RUN_ID}"
+- assertVisible: "^EMI Reserve ${RUN_ID}$"
+- pressKey: Enter
+- tapOn:
+    id: "goal-create-mode-recurringObligation"
+- takeScreenshot: "build/reports/ui-audit/2026-07-20/recurring-mode-selected-light"
+- tapOn:
+    id: "goal-create-cycle-amount"
+- eraseText: 50
+- inputText: "30000"
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: "goal-create-category"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- tapOn:
+    id: "goal-create-category"
+- tapOn: "Loan / EMI"
+- tapOn:
+    id: "goal-create-priority"
+- tapOn: "High"
+- scrollUntilVisible:
+    element:
+      id: "goal-create-plan-summary"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- assertVisible: "(?s)^Plan preview.*Keep .*30,000 ready monthly.*Funding guidance: record when you add money.*Extra recorded funds can support the next cycle.*never auto-debits money.*"
+- takeScreenshot: "build/reports/ui-audit/2026-07-20/recurring-reminders-toggle-light"
+- scrollUntilVisible:
+    element:
+      id: "goal-create-submit"
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    id: "goal-create-submit"
+    enabled: true
+- takeScreenshot: "recurring-create-ready"
+- tapOn:
+    id: "goal-create-submit"
+- extendedWaitUntil:
+    visible: "(?s).*EMI Reserve ${RUN_ID}.*"
+    timeout: 20000
+- takeScreenshot: "recurring-created-goals"
+- scrollUntilVisible:
+    element: "(?s).*EMI Reserve ${RUN_ID}.*"
+    direction: UP
+    timeout: 15000
+    centerElement: false
+- tapOn: "(?s).*EMI Reserve ${RUN_ID}.*"
+- extendedWaitUntil:
+    visible: "(?s).*This cycle.*Recurring payment · Monthly.*Ready for this cycle.*GoalX never transfers money.*"
+    timeout: 15000
+- assertVisible: "Add funds to mark as paid"
+- takeScreenshot: "recurring-saved-detail"
+- tapOn: "Skip this cycle"
+- assertVisible: "Skip this cycle?"
+- assertVisible: "(?s)^The cycle due .*No transactions or account balances will change\\.$"
+- takeScreenshot: "recurring-skip-confirmation"
+- tapOn: "Skip cycle"
+- extendedWaitUntil:
+    visible: "Reopen cycle"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible:
+    text: "Reopen cycle"
+    enabled: true
+- takeScreenshot: "recurring-cycle-skipped"
+- tapOn: "Reopen cycle"
+- extendedWaitUntil:
+    visible: "Skip this cycle"
+    timeout: 15000
+- takeScreenshot: "recurring-cycle-reopened"

@@ -1,0 +1,35 @@
+appId: com.goal.finance
+name: Sara entry and trust copy
+tags:
+  - ai
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Sara"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "(?s).*Sara.*Your money companion.*"
+    timeout: 20000
+- tapOn: "More options"
+- tapOn: "New Chat"
+- assertVisible: "(?s).*Sara.*Your money companion.*"
+- assertVisible: "(?s).*educational, not investment, tax, or legal advice.*GoalX never moves your money.*"
+- assertVisible:
+    id: "money-guide-input"
+- assertVisible: "Show my goals"
+- assertVisible: "Show my accounts"
+- assertVisible: "Create a goal"
+- swipe:
+    from:
+      text: "Show my accounts"
+    direction: LEFT
+    duration: 600
+- assertVisible: "Show my goal preferences"
+- takeScreenshot: saathi-new-chat-trust-and-input

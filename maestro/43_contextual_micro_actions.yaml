@@ -1,0 +1,51 @@
+appId: com.goal.finance
+name: Sara single smart suggestion strip
+tags:
+  - ai-money-guide
+  - smoke
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Sara"
+- assertVisible: "(?s).*Sara.*Your money companion.*"
+- tapOn: "More options"
+- tapOn: "New Chat"
+- assertVisible: "Budget help"
+- tapOn:
+    id: "money-guide-input"
+- inputText: "My fixed monthly expenses are 45,000."
+- tapOn:
+    id: "money-guide-send"
+- extendedWaitUntil:
+    visible: "₹5,000|₹50k/mo"
+    timeout: 20000
+- assertNotVisible: "₹45k/mo"
+- assertNotVisible: "Yeh kyun?"
+- assertNotVisible: "Abhi skip"
+- assertNotVisible: ".*use karein"
+- runFlow:
+    when:
+      visible: "₹5,000"
+    commands:
+      - longPressOn: "₹5,000"
+      - assertVisible:
+          id: "money-guide-input"
+          text: "₹5,000"
+- runFlow:
+    when:
+      visible: "₹50k/mo"
+    commands:
+      - longPressOn: "₹50k/mo"
+      - assertVisible:
+          id: "money-guide-input"
+          text: "₹50k/mo"
+- assertVisible:
+    id: "money-guide-send"
+- hideKeyboard
+- takeScreenshot: "implementation-light"

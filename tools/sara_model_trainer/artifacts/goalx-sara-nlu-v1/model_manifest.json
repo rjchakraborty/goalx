@@ -1,0 +1,14 @@
+{
+  "modelId": "goalx-sara-nlu-v1",
+  "version": 1,
+  "dim": 384,
+  "maxSeqLen": 128,
+  "vocabSize": 16000,
+  "bundleSha256": "0dd568c5d02720105cc5a3f50841acae4ede961dabbda921b01066c3983c1386",
+  "modelSizeBytes": 28422311,
+  "files": {
+    "model_int8.onnx": "960f067efa234326420bc3edd2e36902986a80cb940aecf6480e7861ce8a1ac0",
+    "vocab.txt": "56392ab530ccb9aa09de2657863698afd5737968cb2f0e6c0527aff1d4311c10",
+    "intent_labels.json": "cfad3c4da6fa59ff5a0a709a0a5a1d358c60d2a1b08e1540b3e67263217258d2"
+  }
+}

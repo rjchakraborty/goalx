@@ -1,0 +1,30 @@
+appId: com.goal.finance
+name: Settings About remains readable in dark theme
+---
+- tapOn: "Dismiss"
+- scrollUntilVisible:
+    element:
+      id: "settings-theme-dark"
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "settings-theme-dark"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(?s)App Version.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?s)App Version.*v1\\.0\\.3 \\(13\\)"
+- assertVisible: "Send Feedback"
+- assertNotVisible: "Beta Version"
+- assertNotVisible: "Build Mode"
+- takeScreenshot: "settings-about-dark"
+- scrollUntilVisible:
+    element:
+      id: "settings-theme-system"
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "settings-theme-system"

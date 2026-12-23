@@ -1,0 +1,74 @@
+appId: com.goal.finance
+name: Tablet landscape-only orientation contract
+tags:
+  - visual
+  - orientation
+  - tablet
+  - focused
+onFlowComplete:
+  - setOrientation: LANDSCAPE_LEFT
+---
+- killApp
+- setOrientation: LANDSCAPE_LEFT
+- launchApp
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: '(?s).*(Dashboard|Rotate your tablet).*'
+    timeout: 20000
+- runFlow:
+    when:
+      visible: '(?s).*Rotate your tablet.*'
+    commands:
+      - assertVisible: '(?s).*GoalX uses a landscape workspace on tablets.*'
+      - assertNotVisible: Dashboard
+      - takeScreenshot: task129-tablet-portrait-gate
+- runFlow:
+    when:
+      visible: Dashboard
+    commands:
+      - assertNotVisible: '(?s).*Rotate your tablet.*'
+      - takeScreenshot: task129-tablet-native-landscape-lock
+# Re-prove the same contract after a cold app restart while the portrait request
+# is still active. Either the visible gate owns a portrait window or iPadOS has
+# retained a native landscape window with product content.
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible: '(?s).*(Dashboard|Rotate your tablet).*'
+    timeout: 20000
+- runFlow:
+    when:
+      visible: '(?s).*Rotate your tablet.*'
+    commands:
+      - assertVisible: '(?s).*GoalX uses a landscape workspace on tablets.*'
+      - assertNotVisible: Dashboard
+- runFlow:
+    when:
+      visible: Dashboard
+    commands:
+      - assertNotVisible: '(?s).*Rotate your tablet.*'
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- assertNotVisible: '(?s).*Rotate your tablet.*'
+- assertVisible: 'Search goals, transactions, accounts…'
+- assertVisible: Accounts
+- assertVisible: Settings
+- takeScreenshot: task129-tablet-landscape-dashboard
+- tapOn: Accounts
+- assertVisible: Accounts
+- assertVisible: 'Search accounts…'
+- takeScreenshot: task129-tablet-landscape-accounts
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- takeScreenshot: task129-tablet-landscape-settings

@@ -1,0 +1,121 @@
+appId: com.goal.finance
+name: Mobile navigation and FAB content clearance
+tags:
+  - smoke
+  - visual
+  - accessibility
+---
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- takeScreenshot: task99-00-dashboard-top
+- repeat:
+    times: 30
+    commands:
+      - scroll
+- assertVisible: '(?s).*Maestro Fund ${RUN_ID}.*-[$]500[.]00.*'
+- tapOn: '(?s).*Maestro Fund ${RUN_ID}.*-[$]500[.]00.*'
+- assertVisible: Edit Transaction
+- takeScreenshot: task99-01-dashboard-final-action
+- tapOn: Close
+- extendedWaitUntil:
+    notVisible: Edit Transaction
+    timeout: 10000
+- repeat:
+    times: 4
+    commands:
+      - scroll
+- assertVisible: '(?s).*Maestro Fund ${RUN_ID}.*-[$]500[.]00.*'
+- takeScreenshot: task99-02-dashboard-bottom
+- tapOn: Accounts
+- assertVisible: Accounts
+- takeScreenshot: task99-03-accounts-top
+- repeat:
+    times: 10
+    commands:
+      - scroll
+- assertVisible: Accounts
+- takeScreenshot: task99-04-accounts-bottom
+- scrollUntilVisible:
+    element: Search accounts…
+    direction: UP
+    timeout: 20000
+    centerElement: false
+- tapOn: Search accounts…
+- inputText: ${RUN_ID}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: space
+          timeout: 10000
+- extendedWaitUntil:
+    visible: '(?s).*Maestro Fund ${RUN_ID}.*'
+    timeout: 15000
+- assertNotVisible: Add account
+- takeScreenshot: task99-05-accounts-search-keyboard
+- tapOn: '(?s).*Maestro Fund ${RUN_ID}.*'
+- extendedWaitUntil:
+    visible: Account Details
+    timeout: 10000
+- takeScreenshot: task99-06-account-final-action-opened
+- tapOn: Back
+- assertVisible: Accounts
+# iOS restores search focus on return from Details. Native semantics can still
+# expose the navigation covered by the keyboard; tapping it only dismisses input.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: space
+          commands:
+            - pressKey: Enter
+      - extendedWaitUntil:
+          notVisible:
+            id: space
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - assertVisible: Accounts
+# Android's restored keyboard exposes Gboard's own Settings action. Dismiss it
+# before selecting the app tab, and verify that input-method controls are absent.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+      - extendedWaitUntil:
+          notVisible:
+            id: 'com.google.android.inputmethod.latin:id/.*'
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - assertVisible: Accounts
+- tapOn: Profile
+- extendedWaitUntil:
+    visible: '(?s).*Settings.*Theme, currency.*'
+    timeout: 10000
+- tapOn: '(?s).*Settings.*Theme, currency.*'
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- takeScreenshot: task99-07-settings-top
+- scrollUntilVisible:
+    element: Send Feedback
+    direction: DOWN
+    timeout: 20000
+    centerElement: false
+- scroll
+- assertVisible: '(?s).*App Version.*'
+- assertVisible: Send Feedback
+- takeScreenshot: task99-08-settings-bottom
+- tapOn: Send Feedback
+- assertVisible: Help us improve GoalX
+- takeScreenshot: task99-09-settings-final-action-opened

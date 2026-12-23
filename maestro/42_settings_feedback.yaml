@@ -1,0 +1,8 @@
+appId: com.goal.finance
+name: Settings feedback remains available
+---
+- tapOn: "Send Feedback"
+- assertVisible: "Help us improve GoalX"
+- assertVisible: "What type of feedback?"
+- assertNotVisible: "Beta Version"
+- takeScreenshot: "settings-feedback"

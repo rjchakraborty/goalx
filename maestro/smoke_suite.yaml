@@ -1,0 +1,18 @@
+appId: com.goal.finance
+name: GoalX ordered cross-platform smoke journey
+tags:
+  - smoke-suite
+---
+- runFlow: 00_login_existing.yaml
+- runFlow: 10_account_simplification.yaml
+- runFlow: 20_goal_pulse.yaml
+- runFlow: 25_recurring_goal.yaml
+- runFlow: 26_goal_draft_notice_lifecycle.yaml
+- runFlow: 30_ledger_pulse.yaml
+- runFlow: 47_amount_words_decimal.yaml
+- runFlow: 40_ui_theme_notifications.yaml
+- runFlow: 50_money_guide_entry.yaml
+- runFlow: 32_mobile_chrome_clearance.yaml
+- runFlow: 33_mobile_chrome_landscape.yaml
+- runFlow: 34_dashboard_hierarchy.yaml
+- runFlow: 90_signout_login.yaml

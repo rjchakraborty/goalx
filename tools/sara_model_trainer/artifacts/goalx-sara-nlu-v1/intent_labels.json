@@ -1,0 +1,22 @@
+[
+  "list_goals",
+  "get_goal",
+  "get_goal_schedule",
+  "list_goal_activity",
+  "list_accounts",
+  "get_account",
+  "list_account_activity",
+  "get_goal_preferences",
+  "open_app_destination",
+  "create_goal",
+  "update_goal",
+  "create_account",
+  "update_account",
+  "add_transaction",
+  "update_transaction",
+  "delete_transaction",
+  "update_preferences",
+  "kb_qa",
+  "safety_sebi_crisis",
+  "out_of_scope"
+]

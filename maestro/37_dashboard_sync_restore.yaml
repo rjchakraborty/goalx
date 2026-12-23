@@ -1,0 +1,66 @@
+appId: com.goal.finance
+name: Dashboard real cloud sync pending restore and restart
+tags:
+  - visual
+  - dashboard
+  - sync
+  - isolated
+---
+# Run on a freshly installed disposable device. The credential must own the
+# populated Firebase fixture named by RUN_ID.
+- launchApp:
+    clearState: false
+    clearKeychain: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Continue with Email
+    timeout: 20000
+- tapOn: Continue with Email
+- extendedWaitUntil:
+    visible: Continue with email
+    timeout: 10000
+- tapOn: Email
+- inputText: "${MAESTRO_E2E_EMAIL}"
+- tapOn: Password
+- inputText: "${MAESTRO_E2E_PASSWORD}"
+- hideKeyboard
+- runFlow:
+    when:
+      visible: Sign In
+    commands:
+      - tapOn:
+          text: Sign In
+          enabled: true
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- tapOn: Dashboard
+- runFlow:
+    when:
+      visible: Syncing saved goals…
+    commands:
+      - assertVisible: Syncing saved transactions…
+      - assertNotVisible: No Goals Yet
+      - assertNotVisible: No Transactions Yet
+      - takeScreenshot: task100-sync-00-pending
+- extendedWaitUntil:
+    visible: '(?s).*EMI Reserve ${RUN_ID}.*'
+    timeout: 180000
+- assertNotVisible: Syncing saved goals…
+- assertNotVisible: Syncing saved transactions…
+- assertVisible: '(?s).*Pulse Goal ${RUN_ID}.*'
+- assertVisible: '(?s).*EMI Reserve ${RUN_ID}.*'
+- takeScreenshot: task100-sync-01-populated-same-process
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- tapOn: Dashboard
+- assertVisible: '(?s).*Pulse Goal ${RUN_ID}.*'
+- assertVisible: '(?s).*EMI Reserve ${RUN_ID}.*'
+- assertNotVisible: No Goals Yet
+- takeScreenshot: task100-sync-02-first-restart

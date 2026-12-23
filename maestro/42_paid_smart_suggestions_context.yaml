@@ -1,0 +1,20 @@
+appId: com.goal.finance
+name: Paid Smart Suggestions preserve context and formatting
+tags:
+  - money-guide
+  - suggestions
+  - paid
+---
+- launchApp:
+    clearState: false
+- assertVisible: Dashboard
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Sara"
+- assertVisible: '(?s).*zaroori monthly expenses kitne hain.*'
+- extendedWaitUntil:
+    visible: '₹5,000|₹7,000|₹8,000|₹10,000'
+    timeout: 20000
+- assertNotVisible: '^000$'
+- assertNotVisible: '^₹[0-9]{1,2}$'
+- takeScreenshot: "implementation-empty"

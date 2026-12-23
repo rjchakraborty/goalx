@@ -1,0 +1,618 @@
+{
+  "anyOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "cursor": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pageSize": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "query": {
+              "maxLength": 200,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scope": {
+              "enum": [
+                "active",
+                "completed",
+                "archived",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "scope"
+          ],
+          "type": "object"
+        },
+        "requestId": {
+          "maxLength": 64,
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "list_goals"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "goalRef": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "goalRef"
+          ],
+          "type": "object"
+        },
+        "requestId": {
+          "maxLength": 64,
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "get_goal"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "asOfDate": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "goalRef": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "projectionCount": {
+              "default": 12,
+              "maximum": 60,
+              "minimum": 1,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "goalRef"
+          ],
+          "type": "object"
+        },
+        "requestId": {
+          "maxLength": 64,
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "get_goal_schedule"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "cursor": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fromDate": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "goalRef": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "pageSize": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "toDate": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "default": "all",
+              "enum": [
+                "all",
+                "credit",
+                "debit",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "goalRef"
+          ],
+          "type": "object"
+        },
+        "requestId": {
+          "maxLength": 64,
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "list_goal_activity"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "cursor": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pageSize": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "query": {
+              "maxLength": 200,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scope": {
+              "enum": [
+                "active",
+                "archived",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "scope"
+          ],
+          "type": "object"
+        },
+        "requestId": {
+          "maxLength": 64,
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "list_accounts"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "accountRef": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "accountRef"
+          ],
+          "type": "object"
+        },
+        "requestId": {
+          "maxLength": 64,
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "get_account"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "accountRef": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "cursor": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fromDate": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pageSize": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "toDate": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "default": "all",
+              "enum": [
+                "all",
+                "credit",
+                "debit",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "accountRef"
+          ],
+          "type": "object"
+        },
+        "requestId": {
+          "maxLength": 64,
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "list_account_activity"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "category": {
+              "default": "all",
+              "enum": [
+                "all",
+                "currency",
+                "notifications",
+                "smartSuggestions",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "requestId": {
+          "maxLength": 64,
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "get_goal_preferences"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "destination": {
+                  "enum": [
+                    "dashboard",
+                    "goals",
+                    "accounts",
+                    "settings",
+                    "billing"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "destination"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "destination": {
+                  "enum": [
+                    "goalDetails",
+                    "goalActivity"
+                  ],
+                  "type": "string"
+                },
+                "goalRef": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "destination",
+                "goalRef"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "accountRef": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "destination": {
+                  "enum": [
+                    "accountDetails"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "destination",
+                "accountRef"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "maxLength": 64,
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "open_app_destination"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "requestId",
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    }
+  ]
+}

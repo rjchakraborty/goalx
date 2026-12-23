@@ -1,0 +1,63 @@
+appId: com.goal.finance
+name: Goal draft notice stays on its create route
+tags:
+  - goal-draft
+  - smoke
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Create goal"
+- extendedWaitUntil:
+    visible: "Create New Goal"
+    timeout: 10000
+- takeScreenshot: "draft-empty-create-route"
+- runFlow:
+    when:
+      visible: "(?s)^Draft restored.*unfinished form.*$"
+    commands:
+      - tapOn: "Clear"
+- tapOn:
+    id: "goal-create-name"
+- eraseText
+- inputText: "Draft lifecycle ${RUN_ID}"
+- pressKey: Enter
+- takeScreenshot: "draft-entered-create-route"
+- tapOn:
+    id: "goal-create-back"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 10000
+- takeScreenshot: "draft-canceled-dashboard"
+
+- repeat:
+    times: 3
+    commands:
+      - tapOn: "Create goal"
+      - extendedWaitUntil:
+          visible: "(?s)^Draft restored.*unfinished form.*$"
+          timeout: 10000
+      - assertVisible: "Create New Goal"
+      - tapOn:
+          id: "goal-create-back"
+      - extendedWaitUntil:
+          visible: "Dashboard"
+          timeout: 10000
+      - assertNotVisible: "(?s)^Draft restored.*$"
+
+- tapOn: "Create goal"
+- extendedWaitUntil:
+    visible: "(?s)^Draft restored.*unfinished form.*$"
+    timeout: 10000
+- takeScreenshot: "draft-restored-route-owned-notice"
+- tapOn: "Clear"
+- assertNotVisible: "(?s)^Draft restored.*$"
+- takeScreenshot: "draft-cleared-empty-form"
+- tapOn:
+    id: "goal-create-back"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 10000
+- assertNotVisible: "(?s)^Draft restored.*$"
+- takeScreenshot: "draft-clean-dashboard"

@@ -1,0 +1,43 @@
+appId: com.goal.finance
+name: Real guest sign-in account creation and session restart
+tags:
+  - auth
+  - guest
+  - isolated
+---
+# Run only on a disposable isolated device. Prepare clean state before Maestro:
+# iOS reinstalls the app; Android uses prepare_android_app_check_debug.py so the
+# reset does not replace the registered App Check debug UUID. This remains
+# intentionally separate from the signed-in ordered smoke suite.
+- launchApp:
+    clearState: false
+    clearKeychain: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Continue as Guest
+    timeout: 20000
+- takeScreenshot: guest-auth-before
+- tapOn: Continue as Guest
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- tapOn: Profile
+- assertVisible: Guest Account
+- assertNotVisible: Signed In
+- takeScreenshot: guest-auth-profile
+- scrollUntilVisible:
+    element: Close
+    direction: DOWN
+    timeout: 10000
+- tapOn: Close
+- runFlow: 10_account_simplification.yaml
+- tapOn: Profile
+- assertVisible: Guest Account
+- assertNotVisible: Signed In
+- takeScreenshot: guest-auth-restored-profile
+- scrollUntilVisible:
+    element: Close
+    direction: DOWN
+    timeout: 10000
+- tapOn: Close

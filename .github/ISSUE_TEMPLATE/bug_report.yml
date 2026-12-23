@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducible GoalX problem
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include credentials, Firebase tokens, signing material, or real financial data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      placeholder: "1. Open...\n2. Tap...\n3. Observe..."
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: "Android 15, iOS 18, Chrome 140, macOS..."
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: GoalX revision
+      placeholder: Commit SHA or release tag
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted evidence
+      description: Add minimal logs or screenshots after removing private data.

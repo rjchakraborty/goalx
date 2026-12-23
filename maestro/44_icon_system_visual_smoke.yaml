@@ -1,0 +1,27 @@
+appId: com.goal.finance
+name: GoalX icon system visual smoke
+tags:
+  - smoke
+  - icons
+---
+- launchApp:
+    clearState: false
+- assertVisible: Dashboard
+- takeScreenshot: build/reports/icon-system/2026-07-14/dashboard-light
+- tapOn: Accounts
+- assertVisible: Accounts
+- takeScreenshot: build/reports/icon-system/2026-07-14/accounts-light
+- tapOn: Settings
+- assertVisible: Settings
+- scrollUntilVisible:
+    element: Appearance
+    direction: DOWN
+- assertVisible: Appearance
+- takeScreenshot: build/reports/icon-system/2026-07-14/settings-light
+- tapOn: Dashboard
+- assertVisible: Dashboard
+- tapOn: Sara
+- assertVisible: "(?s).*Sara.*Your money companion.*"
+- takeScreenshot: build/reports/icon-system/2026-07-14/saathi-light
+- tapOn: "Back to dashboard"
+- assertVisible: Dashboard

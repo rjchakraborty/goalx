@@ -1,0 +1,83 @@
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+*.iml
+.idea/
+.vscode/
+.cursor/
+
+# Dart and Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+**/key.properties
+**/local.properties
+**/service-account*.json
+**/service_account*.json
+
+# Firebase project bindings generated for each contributor
+.firebaserc
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+!lib/firebase_options.dart.example
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/app/.cxx/
+android/captures/
+android/app/release/
+
+# Apple platforms
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/ephemeral/
+ios/**/xcuserdata/
+macos/Pods/
+macos/Flutter/ephemeral/
+macos/**/xcuserdata/
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+
+# Test and local automation artifacts
+firebase-tests/node_modules/
+reports/
+tmp/
+.playwright-mcp/
+.xcodebuildmcp/
+.codex/
+.claude/
+.agent/
+.agents/
+.graphify/
+graphify-out/
+ios/ExportOptionsAppStore.plist
+*.log

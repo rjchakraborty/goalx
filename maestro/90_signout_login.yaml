@@ -1,0 +1,80 @@
+appId: com.goal.finance
+name: Sign out safely and log back into the same account
+tags:
+  - smoke
+  - auth
+  - regression
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Profile"
+- assertVisible: "${MAESTRO_E2E_EMAIL}"
+- scrollUntilVisible:
+    element: "(?s)^Sign Out.*"
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- tapOn: "(?s)^Sign Out.*"
+- extendedWaitUntil:
+    visible: '(?s)^Signing out clears active records from the app\..*'
+    timeout: 10000
+- takeScreenshot: "signout90-01-confirmation"
+- tapOn:
+    text: "Sign Out"
+    below:
+      text: '(?s)^Signing out clears active records from the app\..*'
+    retryTapIfNoChange: true
+# Sign-out first flushes the real local ledger to Firebase. The confirmation
+# handler can therefore outlive transient feedback; the durable completion
+# signal is the auth route itself. Allow bounded network time, then wait for its
+# entrance animation before interacting with the controls.
+- extendedWaitUntil:
+    visible: "Continue with Email"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: "signout90-02-signed-out-auth-route"
+- tapOn: "Continue with Email"
+- tapOn:
+    id: auth-email-input
+- inputText: "${MAESTRO_E2E_EMAIL}"
+- pressKey: Enter
+- inputText: "${MAESTRO_E2E_PASSWORD}"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Save Password\?|Dashboard'
+    timeout: 30000
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: Not Now
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 30000
+- extendedWaitUntil:
+    notVisible: Close email sign in
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'Search goals, transactions, accounts…'
+    direction: UP
+    timeout: 15000
+    centerElement: false
+- tapOn: 'Search goals, transactions, accounts…'
+- inputText: 'Pulse Goal ${RUN_ID}'
+- extendedWaitUntil:
+    visible: 'Goals, 1 result'
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "(?s).*Pulse Goal ${RUN_ID}.*"
+    timeout: 30000
+- assertNotVisible: Close email sign in
+- takeScreenshot: "signout90-03-restored-dashboard"
+- tapOn:
+    id: search-clear
+- waitForAnimationToEnd
+- assertVisible: Dashboard

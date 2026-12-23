@@ -1,0 +1,64 @@
+appId: com.goal.finance
+name: Simplified mutual-fund account capture
+tags:
+  - smoke
+  - phase1
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- takeScreenshot: "account10-01-dashboard"
+- tapOn: "Accounts"
+- extendedWaitUntil:
+    visible: "Accounts"
+    timeout: 10000
+- takeScreenshot: "account10-02-accounts"
+- tapOn: "Add account"
+- extendedWaitUntil:
+    visible: "(?s)^What are you tracking\\?.*"
+    timeout: 10000
+- takeScreenshot: "account10-03-form"
+- runFlow:
+    when:
+      visible: "(?s)^Draft restored.*unfinished form.*$"
+    commands:
+      - tapOn: "Clear"
+- tapOn:
+    id: "account-type"
+- tapOn: "Mutual fund"
+- assertNotVisible: "(?i).*scheme code.*"
+- assertNotVisible: "(?i).*expected.*return.*"
+- assertNotVisible: "(?i).*expense ratio.*"
+- assertNotVisible: "(?i).*interest rate.*"
+- takeScreenshot: "account10-04-type-selected"
+- tapOn: "Nickname"
+- inputText: "Maestro Fund ${RUN_ID}"
+- tapOn:
+    id: "account-current-amount"
+- inputText: "25k"
+- pressKey: Enter
+- takeScreenshot: "account10-05-filled-form"
+- tapOn:
+    text: "Add account"
+    below:
+      text: "(?s)^Goal availability.*"
+    enabled: true
+- extendedWaitUntil:
+    notVisible: "(?s)^What are you tracking\\?.*"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "(?s).*Maestro Fund ${RUN_ID}.*Balance: [^0-9]*25000[.]00(?:$|[^0-9]).*"
+    timeout: 15000
+- takeScreenshot: "account10-06-created"
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- takeScreenshot: "account10-07-relaunch-dashboard"
+- tapOn: "Accounts"
+- extendedWaitUntil:
+    visible: "(?s).*Maestro Fund ${RUN_ID}.*Balance: [^0-9]*25000[.]00(?:$|[^0-9]).*"
+    timeout: 15000
+- takeScreenshot: "account10-08-first-relaunch-account"

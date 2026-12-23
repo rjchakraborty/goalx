@@ -1,0 +1,234 @@
+appId: com.goal.finance
+name: Auth welcome layout and real Firebase rejection states
+tags:
+  - auth
+  - visual
+  - focused
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- launchApp:
+    clearState: false
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: 'Light theme. Always use light theme'
+- tapOn: Profile
+- assertVisible: "${MAESTRO_E2E_EMAIL}"
+- scrollUntilVisible:
+    element: '(?s)^Sign Out.*'
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- tapOn: '(?s)^Sign Out.*'
+- extendedWaitUntil:
+    visible: '(?s)^Signing out clears active records from the app\..*'
+    timeout: 10000
+- tapOn:
+    text: Sign Out
+    below:
+      text: '(?s)^Signing out clears active records from the app\..*'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Continue with Email
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: task101-00-light-signout-transition
+- runFlow:
+    when:
+      visible: Dismiss
+    commands:
+      - takeScreenshot: task101-00-light-signout-feedback
+      - tapOn: Dismiss
+- extendedWaitUntil:
+    notVisible: Dismiss
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: GoalX logo
+- assertVisible: GoalX
+- assertVisible: Set goals and achieve them.
+- assertVisible: Sign in options
+- assertVisible: Continue with Google
+- assertVisible: Continue with Email
+- assertVisible: Continue as Guest
+- assertVisible: By continuing, you agree to our Terms of Service and Privacy Policy
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: Continue with Apple
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertNotVisible: Continue with Apple
+- takeScreenshot: task101-01-light-welcome
+- tapOn: Continue with Email
+- extendedWaitUntil:
+    visible: Continue with email
+    timeout: 10000
+- assertVisible: Sign in or create an account to sync your progress
+- assertVisible: Email
+- assertVisible: Password
+- assertVisible: Sign In
+- takeScreenshot: task101-02-light-email-sheet
+- tapOn:
+    id: auth-email-input
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: task101-03-light-email-keyboard-empty
+- inputText: "task101.invalid.${RUN_ID}@example.com"
+- pressKey: Enter
+- inputText: GoalXTask101!
+# The responsive sheet moves while the iOS keyboard opens. Submit through the
+# password field's semantic Done action so Maestro cannot reuse stale bounds.
+- pressKey: Enter
+- takeScreenshot: task101-04-real-firebase-request
+- extendedWaitUntil:
+    visible: '.*(Incorrect email or password|No account found).*'
+    timeout: 30000
+# Native semantics can expose the rejection before its rendered frame replaces
+# the spinner. Settle pixels after the real error assertion before capture.
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: task101-05-real-firebase-rejection
+# The iOS keyboard can move the sheet after Maestro's trusted pre-wait tree.
+# Retry only while the actual sheet remains present, never after dismissal.
+- repeat:
+    times: 2
+    commands:
+      - runFlow:
+          when:
+            visible: Sign in or create an account to sync your progress
+          commands:
+            - tapOn: Close email sign in
+            - waitForAnimationToEnd:
+                timeout: 5000
+- extendedWaitUntil:
+    notVisible: Sign in or create an account to sync your progress
+    timeout: 10000
+- assertVisible: GoalX logo
+- assertVisible: Continue as Guest
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: Continue with Email
+    timeout: 10000
+- assertVisible: By continuing, you agree to our Terms of Service and Privacy Policy
+- takeScreenshot: task129-auth-phone-portrait-lock
+- setOrientation: PORTRAIT
+- extendedWaitUntil:
+    visible: Continue with Email
+    timeout: 10000
+- tapOn: Continue with Email
+- tapOn:
+    id: auth-email-input
+- inputText: "${MAESTRO_E2E_EMAIL}"
+- pressKey: Enter
+- inputText: "${MAESTRO_E2E_PASSWORD}"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: 'Dark theme. Always use dark theme'
+- tapOn: Profile
+- assertVisible: "${MAESTRO_E2E_EMAIL}"
+- scrollUntilVisible:
+    element: '(?s)^Sign Out.*'
+    direction: DOWN
+    timeout: 10000
+    centerElement: false
+- tapOn: '(?s)^Sign Out.*'
+- extendedWaitUntil:
+    visible: '(?s)^Signing out clears active records from the app\..*'
+    timeout: 10000
+- tapOn:
+    text: Sign Out
+    below:
+      text: '(?s)^Signing out clears active records from the app\..*'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Continue with Email
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: task101-08a-dark-signout-transition
+- runFlow:
+    when:
+      visible: Dismiss
+    commands:
+      - takeScreenshot: task101-08a-dark-signout-feedback
+      - tapOn: Dismiss
+- extendedWaitUntil:
+    notVisible: Dismiss
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: GoalX logo
+- assertVisible: Sign in options
+- takeScreenshot: task101-08-dark-welcome
+- tapOn: Continue with Email
+- extendedWaitUntil:
+    visible: Continue with email
+    timeout: 10000
+- takeScreenshot: task101-09-dark-email-sheet
+- tapOn:
+    id: auth-email-input
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: task101-10-dark-email-keyboard-empty
+- repeat:
+    times: 2
+    commands:
+      - runFlow:
+          when:
+            visible: Sign in or create an account to sync your progress
+          commands:
+            - tapOn: Close email sign in
+            - waitForAnimationToEnd:
+                timeout: 5000
+- extendedWaitUntil:
+    notVisible: Sign in or create an account to sync your progress
+    timeout: 10000
+- assertVisible: GoalX logo
+- assertVisible: Continue as Guest
+- tapOn: Continue with Email
+- tapOn:
+    id: auth-email-input
+- inputText: "${MAESTRO_E2E_EMAIL}"
+- pressKey: Enter
+- inputText: "${MAESTRO_E2E_PASSWORD}"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: 'Light theme. Always use light theme'
+- tapOn: Dashboard
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 10000
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- takeScreenshot: task101-11-restored-light-dashboard

@@ -1,0 +1,484 @@
+appId: com.goal.finance
+name: GoalX v1.2.0 Forecast & Bills visual E2E journey
+tags:
+  - v1_2_0
+  - visual
+  - forecast-bills
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - launchApp:
+          clearState: false
+          clearKeychain: true
+          arguments:
+            GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - launchApp:
+          clearState: false
+          arguments:
+            GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Continue as Guest
+    timeout: 25000
+- tapOn: Continue as Guest
+- extendedWaitUntil:
+    visible: '(?s).*(Quick Setup \(1/4\)|Quick 60-second setup|Dashboard).*'
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: Quick 60-second setup
+    commands:
+      - tapOn: Quick 60-second setup
+- extendedWaitUntil:
+    visible: Quick Setup (1/4)
+    timeout: 15000
+- tapOn: Continue
+- extendedWaitUntil:
+    visible: Quick Setup (2/4)
+    timeout: 10000
+- tapOn: Monthly take-home income (optional)
+- inputText: "6000"
+- tapOn: Monthly core expenses (optional)
+- inputText: "3500"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: space
+          commands:
+            - tapOn: Your monthly rhythm
+- tapOn: Continue
+- extendedWaitUntil:
+    visible: Quick Setup (3/4)
+    timeout: 10000
+- tapOn: Continue
+- extendedWaitUntil:
+    visible: Quick Setup (4/4)
+    timeout: 10000
+- tapOn: Current balance (optional)
+- inputText: "4000"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: space
+          commands:
+            - tapOn: Add your first account
+- tapOn: Finish Setup
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- extendedWaitUntil:
+    visible: '(?s).*Emergency Fund.*'
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: '(?s).*Setup complete.*'
+    timeout: 10000
+
+# 1. Account yield + maturity creation & badge check on Accounts
+- tapOn: '^Accounts$'
+- extendedWaitUntil:
+    visible: '(?s).*Primary Bank Savings.*'
+    timeout: 10000
+- tapOn: "Add account"
+- extendedWaitUntil:
+    visible: "(?s)^What are you tracking\\?.*"
+    timeout: 10000
+- tapOn:
+    id: "account-type"
+- extendedWaitUntil:
+    visible: Fixed deposit
+    timeout: 10000
+- tapOn: Fixed deposit
+- tapOn: Nickname
+- inputText: "Axis FD"
+- tapOn:
+    id: "account-current-amount"
+- inputText: "15000"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          when:
+            visible: Delete
+          commands:
+            - tapOn:
+                point: "50%, 10%"
+- runFlow:
+    when:
+      notVisible: '(?s).*Returns & maturity.*'
+    commands:
+      - scrollUntilVisible:
+          element: '(?s).*Returns & maturity.*'
+          direction: DOWN
+          timeout: 10000
+- tapOn: '(?s).*Returns & maturity.*'
+- extendedWaitUntil:
+    visible: '(?s).*Annual interest rate.*'
+    timeout: 10000
+- tapOn: '(?s).*Annual interest rate.*'
+- inputText: "7.1"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          when:
+            visible: Delete
+          commands:
+            - tapOn:
+                point: "50%, 10%"
+- runFlow:
+    when:
+      notVisible: '(?s).*Maturity date.*'
+    commands:
+      - scrollUntilVisible:
+          element: '(?s).*Maturity date.*'
+          direction: DOWN
+          timeout: 10000
+- tapOn: '(?s).*Maturity date.*'
+- extendedWaitUntil:
+    visible: OK
+    timeout: 10000
+- tapOn: OK
+- scrollUntilVisible:
+    element:
+      text: "Add account"
+      below:
+        text: '(?s).*Returns & maturity.*'
+      enabled: true
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    text: "Add account"
+    below:
+      text: '(?s).*Returns & maturity.*'
+    enabled: true
+- extendedWaitUntil:
+    visible: '(?s).*Axis FD.*'
+    timeout: 15000
+- assertVisible: '(?s).*7\.1% p\.a\..*'
+- takeScreenshot: v120-01-accounts-maturity-light
+- extendedWaitUntil:
+    notVisible: '(?s).*Account created.*'
+    timeout: 8000
+- tapOn:
+    text: '(?s).*Axis FD.*'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Interest rate.*'
+    timeout: 10000
+- assertVisible: '(?s).*Maturity date.*'
+- takeScreenshot: v120-01b-account-details-light
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Axis FD.*'
+    timeout: 10000
+
+# 2. Plan Hub (Bills Radar card + 6-tool Simulate Lab grid)
+- tapOn: '^Plan$'
+- extendedWaitUntil:
+    visible: '(?s).*12-Month Bills Radar.*'
+    timeout: 10000
+- assertVisible: '(?s).*Plan & Simulate Lab.*'
+- takeScreenshot: v120-02-plan-hub-light
+
+# 3. Full 12-Month Bills Radar screen + FD Maturity overlay + Add bill
+- scrollUntilVisible:
+    element: Full 12-month radar
+    direction: DOWN
+    timeout: 10000
+- tapOn: Full 12-month radar
+- extendedWaitUntil:
+    visible: '(?s).*Next 12 months.*'
+    timeout: 10000
+- tapOn: '(?s).*FD Maturities.*'
+- tapOn: '(?s).*Recurring Habits.*'
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v120-03-bills-radar-light
+- tapOn: Add bill
+- extendedWaitUntil:
+    visible: '(?s).*(Recurring obligation|Goal Name|Create Goal).*'
+    timeout: 10000
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Next 12 months.*'
+    timeout: 10000
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Plan & Simulate Lab.*'
+    timeout: 10000
+
+# 4. Interactive Plan & Simulate Lab + Turn into Goal + Ask Sara
+- scrollUntilVisible:
+    element: '(?s).*Affordability Shield.*'
+    direction: DOWN
+    timeout: 10000
+- tapOn: '(?s).*Affordability Shield.*'
+- extendedWaitUntil:
+    visible: '(?s).*Can I afford this\?.*'
+    timeout: 10000
+- takeScreenshot: v120-04-simulate-affordability-light
+- tapOn: '^FIRE$'
+- extendedWaitUntil:
+    visible: '(?s).*FIRE & Coast-FIRE Roadmap.*'
+    timeout: 10000
+- takeScreenshot: v120-05-simulate-fire-light
+- tapOn: '^SIP Step-Up$'
+- extendedWaitUntil:
+    visible: '(?s).*SIP Step-Up & Inflation Check.*'
+    timeout: 10000
+- takeScreenshot: v120-05b-sip-light
+- runFlow:
+    when:
+      notVisible: '^Runway$'
+    commands:
+      - swipe:
+          start: "85%, 16%"
+          end: "20%, 16%"
+          duration: 350
+- tapOn: '^Runway$'
+- extendedWaitUntil:
+    visible: '(?s).*Emergency Runway Stress Test.*'
+    timeout: 10000
+- takeScreenshot: v120-05c-runway-light
+- runFlow:
+    when:
+      notVisible: '^EMI Prepay$'
+    commands:
+      - swipe:
+          start: "85%, 16%"
+          end: "20%, 16%"
+          duration: 350
+- tapOn: '^EMI Prepay$'
+- extendedWaitUntil:
+    visible: '(?s).*EMI Prepayment Accelerator.*'
+    timeout: 10000
+- takeScreenshot: v120-05d-emi-light
+- runFlow:
+    when:
+      notVisible: '^Tax Regime$'
+    commands:
+      - swipe:
+          start: "85%, 16%"
+          end: "20%, 16%"
+          duration: 350
+- tapOn: '^Tax Regime$'
+- extendedWaitUntil:
+    visible: '(?s).*Old vs New Tax Regime.*'
+    timeout: 10000
+- assertVisible: '(?s).*FY 2026-27.*'
+- takeScreenshot: v120-05e-tax-light
+- runFlow:
+    when:
+      notVisible: '^FIRE$'
+    commands:
+      - swipe:
+          start: "15%, 16%"
+          end: "90%, 16%"
+          duration: 350
+- tapOn: '^FIRE$'
+- extendedWaitUntil:
+    visible: '(?s).*FIRE & Coast-FIRE Roadmap.*'
+    timeout: 10000
+- scrollUntilVisible:
+    element: Ask Sara about this
+    direction: DOWN
+    timeout: 10000
+- tapOn: Turn into Goal
+- extendedWaitUntil:
+    visible: '(?s).*(FIRE Corpus|Goal Name|Create Goal).*'
+    timeout: 10000
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Ask Sara about this
+    timeout: 10000
+- tapOn: Ask Sara about this
+- extendedWaitUntil:
+    visible: '(?s).*(Sara|Before we chat|Back to dashboard).*'
+    timeout: 15000
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: Back to dashboard
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v120-06-sara-handoff-light
+- tapOn: Back to dashboard
+- extendedWaitUntil:
+    visible: '(?s).*Plan & Simulate Lab.*'
+    timeout: 10000
+
+# 5. Dashboard Cash | Forecast toggle + GoalDetails Forecast & Inflation
+- tapOn: '^Dashboard$'
+- extendedWaitUntil:
+    visible: '^Forecast$'
+    timeout: 10000
+- tapOn: '^Forecast$'
+- extendedWaitUntil:
+    visible: '(?s).*Illustrative forecast — not guaranteed.*'
+    timeout: 10000
+- takeScreenshot: v120-07-dashboard-forecast-light
+- tapOn: View All
+- extendedWaitUntil:
+    visible: '(?s).*Emergency Fund.*'
+    timeout: 10000
+- tapOn: '(?s).*Emergency Fund.*'
+- extendedWaitUntil:
+    visible: '(?s).*Edit Goal.*'
+    timeout: 15000
+- scrollUntilVisible:
+    element: '(?s).*Forecast & Inflation.*'
+    direction: DOWN
+    timeout: 10000
+- tapOn: '(?s).*Forecast & Inflation.*'
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v120-08-goal-forecast-light
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Goals.*'
+    timeout: 10000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "7%, 10%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: '^Back$'
+          retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 10000
+
+# 6. Dark Mode visual verification sweep
+- tapOn: Profile
+- extendedWaitUntil:
+    visible: '(?s).*Settings.*Theme, currency.*'
+    timeout: 10000
+- tapOn: '(?s).*Settings.*Theme, currency.*'
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: Dark theme. Always use dark theme
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 10000
+- takeScreenshot: v120-09-dashboard-forecast-dark
+- tapOn: '^Plan$'
+- extendedWaitUntil:
+    visible: '(?s).*12-Month Bills Radar.*'
+    timeout: 10000
+- takeScreenshot: v120-10-plan-hub-dark
+- scrollUntilVisible:
+    element: Full 12-month radar
+    direction: DOWN
+    timeout: 10000
+- tapOn: Full 12-month radar
+- extendedWaitUntil:
+    visible: '(?s).*Next 12 months.*'
+    timeout: 10000
+- takeScreenshot: v120-11-bills-radar-dark
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Plan & Simulate Lab.*'
+    timeout: 10000
+- scrollUntilVisible:
+    element: '(?s).*FIRE & Coast-FIRE.*'
+    direction: DOWN
+    timeout: 10000
+- tapOn: '(?s).*FIRE & Coast-FIRE.*'
+- extendedWaitUntil:
+    visible: '(?s).*FIRE & Coast-FIRE Roadmap.*'
+    timeout: 10000
+- takeScreenshot: v120-12-simulate-fire-dark
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: '(?s).*Plan & Simulate Lab.*'
+    timeout: 10000
+- tapOn: '^Accounts$'
+- extendedWaitUntil:
+    visible: '(?s).*Axis FD.*'
+    timeout: 10000
+- takeScreenshot: v120-13-accounts-maturity-dark
+
+# Restore Light theme cleanly
+- tapOn: Profile
+- extendedWaitUntil:
+    visible: '(?s).*Settings.*Theme, currency.*'
+    timeout: 10000
+- tapOn: '(?s).*Settings.*Theme, currency.*'
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: Light theme. Always use light theme
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: '^Back$'
+    retryTapIfNoChange: true

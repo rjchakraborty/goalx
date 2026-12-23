@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /profile_photos/{uid}/avatar.png {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid &&
+          request.auth.token.firebase.sign_in_provider != 'anonymous' &&
+          !firestore.exists(/databases/(default)/documents/account_deletions/$(uid));
+      }
+      allow read, delete: if owner();
+      allow create, update: if owner() && request.resource.size > 0 &&
+        request.resource.size <= 262144 && request.resource.contentType == 'image/png';
+    }
+  }
+}

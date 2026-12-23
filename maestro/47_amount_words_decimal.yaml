@@ -1,0 +1,57 @@
+appId: com.goal.finance
+name: Decimal amount wording remains exact without saving
+tags:
+  - regression
+  - finance
+  - visual
+---
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 30000
+- extendedWaitUntil:
+    visible: 'Search goals, transactions, accounts…'
+    timeout: 20000
+- tapOn: 'Search goals, transactions, accounts…'
+- inputText: 'Pulse Goal ${RUN_ID}'
+- extendedWaitUntil:
+    visible:
+      id: search-result-goal-0
+    timeout: 15000
+- tapOn:
+    id: search-result-goal-0
+- extendedWaitUntil:
+    visible: 'Pulse Goal ${RUN_ID}'
+    timeout: 15000
+- scrollUntilVisible:
+    element: '(?s).*Target Amount.*'
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- scrollUntilVisible:
+    element: '^Adjust$'
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn: '^Adjust$'
+- extendedWaitUntil:
+    visible: Adjust saving rhythm
+    timeout: 10000
+- tapOn:
+    id: goal-pulse-monthly-commitment
+- eraseText: 30
+- inputText: '2499.75'
+- extendedWaitUntil:
+    visible: '(?s).*Two Thousand Four Hundred and Ninety Nine Point Seven Five.*'
+    timeout: 10000
+- takeScreenshot: task83-01-decimal-words
+- tapOn: Close saving rhythm
+- extendedWaitUntil:
+    notVisible: Adjust saving rhythm
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: task83-02-cancelled

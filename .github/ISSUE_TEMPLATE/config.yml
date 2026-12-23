@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setup and design questions
+    url: https://github.com/rjchakraborty/goalx/discussions
+    about: Ask for help or discuss an idea before implementation
+  - name: Security report
+    url: https://github.com/rjchakraborty/goalx/security/advisories/new
+    about: Report vulnerabilities privately

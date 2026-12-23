@@ -1,0 +1,11 @@
+{
+  "packId": "seed_indian_finance",
+  "version": 2,
+  "sha256": "2398cfe14a9f9c8352d3118708c008433cfbefff916607c248dcefe0619c34ae",
+  "encoderVersion": "goalx-sara-nlu-v1",
+  "nodeCount": 170,
+  "edgeCount": 225,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "storageBytes": 188144,
+  "effectiveFyCoverage": "FY 2026-27"
+}

@@ -1,0 +1,1694 @@
+[
+  {
+    "name": "omitted optional fields keep only requested title",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "Retirement"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "title200 accepted",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "title201 rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "title empty rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": ""
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "title whitespace rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": " \t "
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "title null rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "title number rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": 2
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "payload null rejected",
+    "payload": null,
+    "valid": false
+  },
+  {
+    "name": "payload array rejected",
+    "payload": [],
+    "valid": false
+  },
+  {
+    "name": "payload empty rejected",
+    "payload": {},
+    "valid": false
+  },
+  {
+    "name": "patch missing rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578"
+    },
+    "valid": false
+  },
+  {
+    "name": "goalRef missing rejected",
+    "payload": {
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch null rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": null
+    },
+    "valid": false
+  },
+  {
+    "name": "patch array rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": []
+    },
+    "valid": false
+  },
+  {
+    "name": "empty patch rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {}
+    },
+    "valid": false
+  },
+  {
+    "name": "reference raw UUID rejected",
+    "payload": {
+      "goalRef": "d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "reference uppercase UUID rejected",
+    "payload": {
+      "goalRef": "sr_D9515DA2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "reference short opaque rejected",
+    "payload": {
+      "goalRef": "sr_opaque",
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "reference extra suffix rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578x",
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "reference wrong prefix rejected",
+    "payload": {
+      "goalRef": "sp_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "reference leading space rejected",
+    "payload": {
+      "goalRef": " sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "reference numeric rejected",
+    "payload": {
+      "goalRef": 1,
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "reference null rejected",
+    "payload": {
+      "goalRef": null,
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "reference generic lowercase UUID grammar accepted",
+    "payload": {
+      "goalRef": "sr_00000000-0000-0000-0000-000000000000",
+      "patch": {
+        "title": "Home"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "extra payload identity rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "Home"
+      },
+      "goalUuid": "injected"
+    },
+    "valid": false
+  },
+  {
+    "name": "payload proto field rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "Home"
+      },
+      "__proto__": {}
+    },
+    "valid": false
+  },
+  {
+    "name": "patch uuid rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "uuid": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch goalUuid rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "goalUuid": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch ownerUid rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "ownerUid": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch scheduleVersion rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "scheduleVersion": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch currentAmount rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "currentAmount": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch completed rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "completed": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch deletedAt rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "deletedAt": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch goalMode rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "goalMode": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch unknown rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "unknown": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch constructor rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "constructor": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch prototype rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "prototype": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "patch __proto__ rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "__proto__": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetAmount positive fraction",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetAmount": 0.01
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "targetAmount maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetAmount": 1000000000000
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "targetAmount over maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetAmount": 1000000000001
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetAmount zero",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetAmount": 0
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetAmount negative",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetAmount": -1
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetAmount string",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetAmount": "5000"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetAmount boolean",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetAmount": true
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetAmount null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetAmount": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "cycleTargetAmount positive fraction",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "cycleTargetAmount": 0.01
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "cycleTargetAmount maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "cycleTargetAmount": 1000000000000
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "cycleTargetAmount over maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "cycleTargetAmount": 1000000000001
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "cycleTargetAmount zero",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "cycleTargetAmount": 0
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "cycleTargetAmount negative",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "cycleTargetAmount": -1
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "cycleTargetAmount string",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "cycleTargetAmount": "5000"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "cycleTargetAmount boolean",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "cycleTargetAmount": true
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "cycleTargetAmount null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "cycleTargetAmount": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "overallTargetAmount positive fraction",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "overallTargetAmount": 0.01
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "overallTargetAmount maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "overallTargetAmount": 1000000000000
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "overallTargetAmount over maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "overallTargetAmount": 1000000000001
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "overallTargetAmount zero",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "overallTargetAmount": 0
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "overallTargetAmount negative",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "overallTargetAmount": -1
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "overallTargetAmount string",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "overallTargetAmount": "5000"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "overallTargetAmount boolean",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "overallTargetAmount": true
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "overallTargetAmount null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "overallTargetAmount": null
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "stepUpPercent minimum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpPercent": 0.01
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "stepUpPercent maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpPercent": 100
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "stepUpPercent under minimum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpPercent": 0.001
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "stepUpPercent over maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpPercent": 100.01
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "stepUpPercent zero",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpPercent": 0
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "stepUpPercent null disable",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpPercent": null
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "stepUpPercent numeric string",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpPercent": "10"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceInterval minimum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceInterval": 1
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceInterval maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceInterval": 365
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceInterval over maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceInterval": 366
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceInterval zero",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceInterval": 0
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceInterval fraction",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceInterval": 1.5
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceInterval null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceInterval": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceInterval string",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceInterval": "2"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceCount minimum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceCount": 1
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceCount maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceCount": 10000
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceCount over maximum",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceCount": 10001
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceCount zero",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceCount": 0
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceCount fraction",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceCount": 1.5
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceCount null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceCount": null
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceCount string",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceCount": "2"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "stepUpIntervalMonths 1",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpIntervalMonths": 1
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "stepUpIntervalMonths 12",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpIntervalMonths": 12
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "stepUpIntervalMonths 0",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpIntervalMonths": 0
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "stepUpIntervalMonths 6",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpIntervalMonths": 6
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "stepUpIntervalMonths 12.5",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpIntervalMonths": 12.5
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "stepUpIntervalMonths null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpIntervalMonths": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "stepUpIntervalMonths \"12\"",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "stepUpIntervalMonths": "12"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetDate leap",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "2028-02-29"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "targetDate century leap",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "2000-02-29"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "targetDate century nonleap",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "1900-02-29"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetDate year zero",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "0000-01-01"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetDate first year",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "0001-01-01"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "targetDate last year",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "9999-12-31"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "targetDate invalid day",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "2026-04-31"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetDate month overflow",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "2026-13-01"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetDate unpadded",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "2026-1-01"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetDate timestamp",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": "2026-10-21T00:00:00Z"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "targetDate null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "targetDate": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceAnchorDate leap",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "2028-02-29"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceAnchorDate century leap",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "2000-02-29"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceAnchorDate century nonleap",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "1900-02-29"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceAnchorDate year zero",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "0000-01-01"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceAnchorDate first year",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "0001-01-01"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceAnchorDate last year",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "9999-12-31"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceAnchorDate invalid day",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "2026-04-31"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceAnchorDate month overflow",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "2026-13-01"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceAnchorDate unpadded",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "2026-1-01"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceAnchorDate timestamp",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": "2026-10-21T00:00:00Z"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceAnchorDate null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceAnchorDate": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceEndDate leap",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "2028-02-29"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceEndDate century leap",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "2000-02-29"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceEndDate century nonleap",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "1900-02-29"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceEndDate year zero",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "0000-01-01"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceEndDate first year",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "0001-01-01"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceEndDate last year",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "9999-12-31"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceEndDate invalid day",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "2026-04-31"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceEndDate month overflow",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "2026-13-01"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceEndDate unpadded",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "2026-1-01"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceEndDate timestamp",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": "2026-10-21T00:00:00Z"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceEndDate null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndDate": null
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type enum emergency",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "emergency"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type enum purchase",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "purchase"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type enum loanPrepayment",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "loanPrepayment"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type enum investment",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "investment"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type enum housing",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "housing"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type enum education",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "education"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type enum insurance",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "insurance"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type enum healthcare",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "healthcare"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type enum custom",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "custom"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "type unknown enum rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": "unknown"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "type null rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "type": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "priority enum low",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "priority": "low"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "priority enum medium",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "priority": "medium"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "priority enum high",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "priority": "high"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "priority unknown enum rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "priority": "unknown"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "priority null rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "priority": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceFrequency enum daily",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceFrequency": "daily"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceFrequency enum weekly",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceFrequency": "weekly"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceFrequency enum monthly",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceFrequency": "monthly"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceFrequency enum quarterly",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceFrequency": "quarterly"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceFrequency enum halfYearly",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceFrequency": "halfYearly"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceFrequency enum yearly",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceFrequency": "yearly"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceFrequency unknown enum rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceFrequency": "unknown"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceFrequency null rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceFrequency": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceEndType enum ongoing",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndType": "ongoing"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceEndType enum occurrenceCount",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndType": "occurrenceCount"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceEndType enum endDate",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndType": "endDate"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "recurrenceEndType unknown enum rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndType": "unknown"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "recurrenceEndType null rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "recurrenceEndType": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "fundingFrequency enum manual",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "fundingFrequency": "manual"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "fundingFrequency enum daily",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "fundingFrequency": "daily"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "fundingFrequency enum weekly",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "fundingFrequency": "weekly"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "fundingFrequency enum monthly",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "fundingFrequency": "monthly"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "fundingFrequency unknown enum rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "fundingFrequency": "unknown"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "fundingFrequency null rejected",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "fundingFrequency": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "carryForward true",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "carryForward": true
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "carryForward false",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "carryForward": false
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "carryForward null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "carryForward": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "carryForward 1",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "carryForward": 1
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "carryForward \"true\"",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "carryForward": "true"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "remindersEnabled true",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "remindersEnabled": true
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "remindersEnabled false",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "remindersEnabled": false
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "remindersEnabled null",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "remindersEnabled": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "remindersEnabled 1",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "remindersEnabled": 1
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "remindersEnabled \"true\"",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "remindersEnabled": "true"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "explicit equal-base contribution amount retained",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "cycleTargetAmount": 5000,
+        "stepUpPercent": null
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "nullable removals accepted",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "overallTargetAmount": null,
+        "stepUpPercent": null,
+        "recurrenceEndDate": null,
+        "recurrenceCount": null
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "valid field with invalid sibling rejects complete patch",
+    "payload": {
+      "goalRef": "sr_d9515da2-d779-4a43-8491-a8078cff4578",
+      "patch": {
+        "title": "Retirement",
+        "scheduleVersion": 4
+      }
+    },
+    "valid": false
+  }
+]

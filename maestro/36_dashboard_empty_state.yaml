@@ -1,0 +1,62 @@
+appId: com.goal.finance
+name: Dashboard true empty guest state and restart
+tags:
+  - visual
+  - dashboard
+  - empty
+  - isolated
+---
+# Run only on a clean disposable device with real Firebase anonymous Auth and a
+# prepared App Check debug token. This flow intentionally stays outside the
+# populated signed-in smoke suite.
+- launchApp:
+    clearState: false
+    clearKeychain: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Continue as Guest
+    timeout: 20000
+- tapOn: Continue as Guest
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- tapOn: Dashboard
+- assertVisible: No Goals Yet
+- assertVisible: Create Goal
+- assertNotVisible: All goals completed
+- takeScreenshot: task100-empty-00-goals
+- scrollUntilVisible:
+    element: No Transactions Yet
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- assertVisible: No Transactions Yet
+- assertNotVisible: This month
+- takeScreenshot: task100-empty-01-transactions
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- tapOn: Dashboard
+- assertVisible: No Goals Yet
+- scrollUntilVisible:
+    element: No Transactions Yet
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- assertVisible: No Transactions Yet
+- takeScreenshot: task100-empty-02-cold-restart
+- tapOn: Profile
+- assertVisible: Guest Account
+- assertNotVisible: Signed In
+- takeScreenshot: task100-empty-03-guest-profile
+- scrollUntilVisible:
+    element: Close
+    direction: DOWN
+    timeout: 10000
+- tapOn: Close
+- assertVisible: Dashboard

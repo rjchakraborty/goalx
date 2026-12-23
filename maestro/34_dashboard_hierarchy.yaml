@@ -1,0 +1,306 @@
+appId: com.goal.finance
+name: Dashboard hierarchy and goal rail
+tags:
+  - smoke
+  - visual
+  - dashboard
+---
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- tapOn: Dashboard
+- scrollUntilVisible:
+    element: 'Search goals, transactions, accounts…'
+    direction: UP
+    timeout: 20000
+    centerElement: false
+- assertVisible: Goals
+- assertVisible: View All
+- assertVisible: '(?s).*\n(Monthly ·|Due:).*'
+- repeat:
+    times: 12
+    commands:
+      - runFlow:
+          when:
+            notVisible: '(?s).*EMI Reserve ${RUN_ID}.*'
+          commands:
+            - swipe:
+                from:
+                  id: dashboard-goal-rail
+                  point: '70%, 50%'
+                direction: LEFT
+                duration: 600
+            - assertVisible: Dashboard
+- assertVisible: '(?s).*EMI Reserve ${RUN_ID}.*'
+- takeScreenshot: task100-00-populated-light
+- swipe:
+    from:
+      id: dashboard-goal-rail
+      point: '70%, 50%'
+    direction: LEFT
+    duration: 600
+- assertVisible: Dashboard
+- extendedWaitUntil:
+    visible: '(?s).*Pulse Goal ${RUN_ID}\nDue:.*'
+    timeout: 10000
+- takeScreenshot: task100-01-goal-rail-peek
+- scrollUntilVisible:
+    element: This month
+    direction: DOWN
+    timeout: 20000
+    centerElement: false
+- repeat:
+    times: 20
+    commands:
+      - runFlow:
+          when:
+            notVisible: '(?s).*Pulse Goal ${RUN_ID}.*Goal Pulse.*'
+          commands:
+            - scroll
+- assertVisible: '(?s).*Pulse Goal ${RUN_ID}.*Goal Pulse.*'
+- assertVisible: Record saving
+- takeScreenshot: task100-02-pulse-summary
+# The Pulse summary grows with real saved goals; a fixed gesture count can stop
+# at the transaction heading. Reach the exact row with a bounded destination wait.
+- scrollUntilVisible:
+    element: '(?s)^Maestro Fund ${RUN_ID}.*-\$500\.00$'
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- assertVisible: Recent transactions
+- assertVisible: '(?s)^Maestro Fund ${RUN_ID}.*-\$500\.00$'
+- scrollUntilVisible:
+    element: '(?s)^Maestro Fund ${RUN_ID}.*\+\$2000\.00$'
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: '(?s)^Maestro Fund ${RUN_ID}.*\+\$2000\.00$'
+- takeScreenshot: task100-03-recent-transactions
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 60000
+- extendedWaitUntil:
+    visible: 'Search goals, transactions, accounts…'
+    timeout: 20000
+- tapOn: 'Search goals, transactions, accounts…'
+- inputText: ${RUN_ID}
+- extendedWaitUntil:
+    visible: '(?s).*Pulse Goal ${RUN_ID}.*'
+    timeout: 15000
+- assertVisible:
+    id: dashboard-search-results
+- assertVisible: 'Goals, 2 results'
+- assertVisible: 'Transactions, 2 results'
+- assertVisible:
+    id: search-result-goal-0
+- assertVisible:
+    id: search-result-transaction-0
+- assertNotVisible: View All
+- takeScreenshot: task100-04-search-focused
+- scrollUntilVisible:
+    element:
+      id: search-result-account-0
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: 'Accounts, 1 result'
+- assertVisible:
+    id: search-result-account-0
+- assertNotVisible: View All
+- takeScreenshot: task121-00-account-result-visible
+- tapOn:
+    id: search-result-account-0
+- extendedWaitUntil:
+    visible: Account Details
+    timeout: 10000
+- assertVisible: '(?s).*Maestro Fund ${RUN_ID}.*'
+- takeScreenshot: task121-01-account-result-opened
+- scrollUntilVisible:
+    element: Transaction History
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: '(?s)^Withdrawal\n.*-\$500\.00$'
+- assertVisible: '(?s)^Deposit\n.*\+\$2000\.00$'
+- assertNotVisible:
+    text: '(?s)^Withdrawal\n.*-\$500\.00$'
+    index: 1
+- assertNotVisible:
+    text: '(?s)^Deposit\n.*\+\$2000\.00$'
+    index: 1
+- takeScreenshot: task198-account-uuid-history
+- tapOn: '^Back$'
+- extendedWaitUntil:
+    visible:
+      id: dashboard-search-results
+    timeout: 10000
+- assertNotVisible: View All
+- scrollUntilVisible:
+    element:
+      id: search-clear
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- tapOn:
+    id: search-clear
+- assertNotVisible:
+    id: dashboard-search-results
+- assertNotVisible:
+    id: search-clear
+- pressKey: Enter
+- scrollUntilVisible:
+    element: View All
+    direction: DOWN
+    timeout: 10000
+- extendedWaitUntil:
+    visible: View All
+    timeout: 10000
+- assertNotVisible:
+    id: dashboard-search-results
+- takeScreenshot: task121-02-search-cleared
+- scrollUntilVisible:
+    element: 'Search goals, transactions, accounts…'
+    direction: UP
+    timeout: 10000
+- tapOn: 'Search goals, transactions, accounts…'
+- inputText: zzzz-no-goalx-match-90817
+- extendedWaitUntil:
+    visible:
+      id: search-no-results
+    timeout: 10000
+- assertNotVisible: View All
+- tapOn: zzzz-no-goalx-match-90817
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: task121-03-no-results
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- tapOn: Profile
+- extendedWaitUntil:
+    visible: '(?s).*Settings.*Theme, currency.*'
+    timeout: 10000
+- tapOn: '(?s).*Settings.*Theme, currency.*'
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: 'Dark theme. Always use dark theme'
+- tapOn: Back
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 10000
+- tapOn: Dashboard
+- extendedWaitUntil:
+    visible: Goals
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: task100-05-populated-dark
+- tapOn: 'Search goals, transactions, accounts…'
+- inputText: ${RUN_ID}
+- extendedWaitUntil:
+    visible:
+      id: dashboard-search-results
+    timeout: 10000
+- assertVisible: 'Goals, 2 results'
+- assertVisible:
+    id: search-result-goal-0
+- assertVisible:
+    id: search-result-transaction-0
+- assertNotVisible: View All
+- takeScreenshot: task135-00-search-dark
+- scrollUntilVisible:
+    element:
+      id: search-result-account-0
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: 'Accounts, 1 result'
+- assertVisible:
+    id: search-result-account-0
+- takeScreenshot: task135-01-account-result-dark
+- scrollUntilVisible:
+    element:
+      id: search-clear
+    direction: UP
+    timeout: 10000
+    centerElement: false
+- tapOn:
+    id: search-clear
+- assertNotVisible:
+    id: dashboard-search-results
+- assertNotVisible:
+    id: search-clear
+- pressKey: Enter
+- scrollUntilVisible:
+    element: View All
+    direction: DOWN
+    timeout: 10000
+- extendedWaitUntil:
+    visible: View All
+    timeout: 10000
+- takeScreenshot: task170-search-cleared-dark
+- scrollUntilVisible:
+    element: 'Search goals, transactions, accounts…'
+    direction: UP
+    timeout: 10000
+- tapOn: 'Search goals, transactions, accounts…'
+- inputText: zzzz-no-goalx-match-90817
+- extendedWaitUntil:
+    visible:
+      id: search-no-results
+    timeout: 10000
+- assertNotVisible: View All
+- tapOn: zzzz-no-goalx-match-90817
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: task135-02-no-results-dark
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 60000
+- extendedWaitUntil:
+    visible: View All
+    timeout: 20000
+- tapOn: Profile
+- extendedWaitUntil:
+    visible: '(?s).*Settings.*Theme, currency.*'
+    timeout: 10000
+- tapOn: '(?s).*Settings.*Theme, currency.*'
+- extendedWaitUntil:
+    visible: Appearance
+    timeout: 10000
+- tapOn: 'Light theme. Always use light theme'
+- tapOn: Back
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 10000
+- tapOn: Dashboard
+- extendedWaitUntil:
+    visible: Goals
+    timeout: 10000
+- killApp
+- launchApp:
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: Dashboard
+    timeout: 20000
+- assertVisible: Goals
+- assertVisible: View All
+- takeScreenshot: task100-06-cold-restart

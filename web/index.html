@@ -1,0 +1,204 @@
+<!DOCTYPE html><html><head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="GoalX - Your intelligent savings manager. Track goals, manage accounts, and achieve your financial dreams.">
+  <meta name="keywords" content="GoalX, savings, finance, goals, money management, budget tracker">
+  <meta name="author" content="GoalX">
+  <meta name="theme-color" content="#FFFFFF">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GoalX">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=2">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=2">
+
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <!-- Match the resolved FlutterFire web SDK. Preload only; FlutterFire retains
+       module evaluation order and owns Firebase initialization. -->
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore-pipelines.js" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-functions.js" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-storage.js" crossorigin>
+  <title>GoalX - Savings Manager</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="main.dart.js" as="script" fetchpriority="high">
+
+  <style id="splash-screen-style">
+    :root {
+      color-scheme: light dark;
+      --splash-background: #FFFFFF;
+      --splash-foreground: #000000;
+      --splash-muted: #37352F;
+      --splash-spinner-track: rgb(0 0 0 / 18%);
+      --splash-spinner-head: rgb(0 0 0 / 50%);
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      background: var(--splash-background);
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      padding: 24px;
+      overflow: hidden;
+      color: var(--splash-foreground);
+      background: var(--splash-background);
+      font-family: Montserrat, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      opacity: 1;
+      transition: opacity 180ms ease-out;
+    }
+
+    #splash.splash-exit {
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .splash-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: min(100%, 320px);
+      text-align: center;
+    }
+
+    .splash-title {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+    }
+
+    .splash-spinner {
+      box-sizing: border-box;
+      width: 20px;
+      height: 20px;
+      margin-top: 16px;
+      border: 2px solid var(--splash-spinner-track);
+      border-top-color: var(--splash-spinner-head);
+      border-radius: 50%;
+      animation: splash-spin 850ms linear infinite;
+    }
+
+    .splash-status {
+      min-height: 20px;
+      margin-top: 12px;
+      color: var(--splash-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .splash-status:empty {
+      display: none;
+    }
+
+    #splash-retry {
+      margin-top: 16px;
+      padding: 10px 20px;
+      border: 0;
+      border-radius: 999px;
+      color: var(--splash-background);
+      background: var(--splash-foreground);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @keyframes splash-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --splash-background: #191919;
+        --splash-foreground: #FFFFFF;
+        --splash-muted: #9B9B9B;
+        --splash-spinner-track: rgb(255 255 255 / 18%);
+        --splash-spinner-head: rgb(255 255 255 / 50%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #splash { transition: none; }
+      .splash-spinner { animation-duration: 1.7s; }
+    }
+  </style>
+  <script id="splash-screen-script">
+    let goalxSplashRemovalTimer;
+    const goalxSlowStartupTimer = window.setTimeout(() => {
+      const status = document.getElementById("splash-status");
+      if (status) status.textContent = "Still loading securely…";
+    }, 8000);
+
+    function setSplashStatus(message) {
+      const status = document.getElementById("splash-status");
+      if (status) status.textContent = message;
+    }
+
+    function removeSplashFromWeb() {
+      window.clearTimeout(goalxSlowStartupTimer);
+      const splash = document.getElementById("splash");
+      if (!splash || splash.classList.contains("splash-exit")) return;
+      splash.classList.add("splash-exit");
+      goalxSplashRemovalTimer = window.setTimeout(() => splash.remove(), 200);
+      document.getElementById("splash-branding")?.remove();
+      document.body.style.background = "transparent";
+    }
+
+    function showSplashError() {
+      window.clearTimeout(goalxSlowStartupTimer);
+      window.clearTimeout(goalxSplashRemovalTimer);
+      setSplashStatus("GoalX couldn't start. Check your connection and try again.");
+      const retry = document.getElementById("splash-retry");
+      if (retry) {
+        retry.hidden = false;
+        retry.onclick = () => window.location.reload();
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <div id="splash" role="status" aria-live="polite" aria-label="Loading GoalX">
+    <div class="splash-content">
+      <div class="splash-title">GoalX</div>
+      <div class="splash-spinner" aria-hidden="true"></div>
+      <div id="splash-status" class="splash-status"></div>
+      <button id="splash-retry" type="button" hidden>Retry</button>
+    </div>
+  </div>
+  <script src="flutter_bootstrap.js" async=""></script>
+</body></html>

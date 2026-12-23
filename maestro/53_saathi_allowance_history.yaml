@@ -1,0 +1,35 @@
+appId: com.goal.finance
+name: Original allowance rejection history and restart without another request
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Sara"
+- tapOn: "Conversations"
+- tapOn: "(?s).*Allowance check ${MAESTRO_SOURCE_RUN_ID}.*"
+- assertVisible: "(?s).*Explain emergency savings briefly.*Allowance check ${MAESTRO_SOURCE_RUN_ID}.*"
+- assertVisible: "(?s).*There are not enough Sara credits for this request.*Your allowance resets at 00:00 UTC.*"
+- assertNotVisible: "Review & Apply"
+- tapOn: "(?s).*There are not enough Sara credits for this request.*"
+- takeScreenshot: allowance-original-rejection
+- launchApp:
+    clearState: false
+    stopApp: true
+    arguments:
+      GoalXAppCheckDebugToken: "${MAESTRO_APP_CHECK_DEBUG_TOKEN}"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Sara"
+- tapOn: "Conversations"
+- tapOn: "(?s).*Allowance check ${MAESTRO_SOURCE_RUN_ID}.*"
+- assertVisible: "(?s).*Explain emergency savings briefly.*Allowance check ${MAESTRO_SOURCE_RUN_ID}.*"
+- assertVisible: "(?s).*There are not enough Sara credits for this request.*Your allowance resets at 00:00 UTC.*"
+- assertNotVisible: "Review & Apply"
+- tapOn: "(?s).*There are not enough Sara credits for this request.*"
+- takeScreenshot: allowance-original-after-restart

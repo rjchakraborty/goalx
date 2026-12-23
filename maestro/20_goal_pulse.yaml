@@ -1,0 +1,102 @@
+appId: com.goal.finance
+name: Create a goal and activate Goal Pulse
+tags:
+  - smoke
+  - phase2
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- tapOn: "Goals"
+- extendedWaitUntil:
+    visible: "Goals"
+    timeout: 10000
+- tapOn: "Create goal"
+- extendedWaitUntil:
+    visible: "Create New Goal"
+    timeout: 10000
+- tapOn: "Goal Name"
+- eraseText: 200
+- inputText: "Pulse Goal ${RUN_ID}"
+- tapOn:
+    id: "goal-create-mode-oneTime"
+- tapOn:
+    id: "goal-create-target-amount"
+- eraseText: 50
+- inputText: "50000"
+- pressKey: Enter
+- tapOn:
+    id: "goal-create-category"
+- tapOn: "Emergency fund"
+- tapOn:
+    id: "goal-create-priority"
+- tapOn: "High"
+- swipe:
+    start: 50%, 80%
+    end: 50%, 30%
+    duration: 500
+- assertVisible: "(?s).*Choose target date.*"
+- tapOn:
+    id: "goal-create-target-date"
+- tapOn: "OK"
+- tapOn:
+    id: "goal-create-submit"
+- extendedWaitUntil:
+    visible: "(?s).*Pulse Goal ${RUN_ID}.*"
+    timeout: 15000
+- takeScreenshot: goal-pulse-01-created-card
+- scrollUntilVisible:
+    element: "(?s).*Pulse Goal ${RUN_ID}.*"
+    direction: UP
+    timeout: 15000
+    centerElement: false
+- tapOn: "(?s).*Pulse Goal ${RUN_ID}.*"
+- scrollUntilVisible:
+    element: "Set a saving rhythm"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- tapOn: "Set a saving rhythm"
+- extendedWaitUntil:
+    visible: "Monthly commitment"
+    timeout: 10000
+- assertVisible: "(?s).*Calculated pace to target date.*"
+- tapOn:
+    id: "goal-pulse-save"
+- assertVisible: "(?s).*Enter a valid monthly amount.*"
+- tapOn:
+    id: "goal-pulse-monthly-commitment"
+- eraseText
+- inputText: "6000"
+- pressKey: Enter
+- tapOn: "(?s).*Monthly check-in day.*No fixed day.*|(?s).*No fixed day.*Monthly check-in day.*"
+- tapOn: "Day 5"
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible:
+    id: "goal-pulse-save"
+    enabled: true
+- takeScreenshot: goal-pulse-03-rhythm-ready
+- tapOn:
+    text: "Save rhythm"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    notVisible: "Set a saving rhythm"
+    timeout: 15000
+- takeScreenshot: goal-pulse-04-rhythm-saved
+- extendedWaitUntil:
+    visible: "(?s)^Goal Pulse.*0\\.00 recorded of .*6000\\.00 this month.*Check-in day: 5.*GoalX validates records only.*"
+    timeout: 15000
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible: "(?s).*Pulse Goal ${RUN_ID}.*"
+    timeout: 20000
+- takeScreenshot: goal-pulse-02-first-relaunch-card
+- tapOn: "(?s).*Pulse Goal ${RUN_ID}.*"
+- scrollUntilVisible:
+    element: "(?s)^Goal Pulse.*0\\.00 recorded of .*6000\\.00 this month.*Check-in day: 5.*GoalX validates records only.*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true

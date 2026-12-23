@@ -1,0 +1,44 @@
+name: Flutter quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.8
+          channel: stable
+          cache: true
+      - name: Prepare compile-only Firebase options
+        run: cp lib/firebase_options.dart.example lib/firebase_options.dart
+      - run: flutter pub get
+      - name: Analyze (errors fail; warnings stay visible)
+        shell: bash
+        run: |
+          analyze_status=0
+          dart analyze --format=machine lib test integration_test tool \
+            > analyzer-results.txt || analyze_status=$?
+          cat analyzer-results.txt
+
+          if grep -q '^ERROR|' analyzer-results.txt; then
+            exit 1
+          fi
+
+          if [[ "$analyze_status" -ne 0 && "$analyze_status" -ne 2 ]]; then
+            exit "$analyze_status"
+          fi
+      - run: flutter test
