@@ -3,10 +3,11 @@ import 'package:flutter/foundation.dart';
 
 /// Activates platform attestation before Firebase AI Logic is used.
 ///
-/// The web key below is a public reCAPTCHA site identifier, not a secret. The
-/// corresponding secret exists only in the Firebase App Check backend.
+/// The web key is supplied at build time because every contributor should use
+/// an App Check registration owned by their Firebase project.
 class FirebaseAppCheckService {
-  static const String _webSiteKey = '6LciylwtAAAAAIZt_sURc-VIsDj1h-lEt_XgUcld';
+  static const String _webSiteKey =
+      String.fromEnvironment('GOALX_APP_CHECK_WEB_KEY');
   static const String _additionalWebHosts =
       String.fromEnvironment('GOALX_APP_CHECK_WEB_HOSTS');
 
@@ -34,6 +35,15 @@ class FirebaseAppCheckService {
 
     if (!isPlatformSupported) {
       debugPrint('Firebase App Check is not supported on this platform.');
+      return;
+    }
+
+    if (kIsWeb && _webSiteKey.trim().isEmpty) {
+      _activationError = StateError(
+        'Firebase App Check is not configured. Provide '
+        'GOALX_APP_CHECK_WEB_KEY at build time.',
+      );
+      debugPrint('Firebase App Check skipped because no web key was provided.');
       return;
     }
 
